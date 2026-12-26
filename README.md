@@ -126,8 +126,10 @@ The settings page writes this for you. Example for `config.json`:
 | | Status |
 | --- | --- |
 | Automatic tests with simulated clocks | Yes, on Node.js 22, 24 and 26 |
-| Real TC001 | Not yet |
-| Real TC002 | Not yet |
+| Real TC001 (AWTRIX NG 1.3.0) | Connection, display and messages |
+| Real TC002 (AWTRIX NG 1.3.0) | Connection, display and messages |
+
+Not yet confirmed on a real clock: icons, sounds, quiet hours, important messages, the login and the light level.
 
 ## Disclaimer and license
 

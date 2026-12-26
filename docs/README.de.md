@@ -76,8 +76,10 @@ Für die Nachtruhe gilt die Uhrzeit des Homebridge-Rechners. In Docker muss daf�
 | | Stand |
 | --- | --- |
 | Automatische Tests mit simulierten Uhren | Ja, mit Node.js 22, 24 und 26 |
-| Echte TC001 | Noch nicht |
-| Echte TC002 | Noch nicht |
+| Echte TC001 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen |
+| Echte TC002 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen |
+
+Noch nicht an einer echten Uhr bestätigt: Icons, Töne, Nachtruhe, wichtige Meldungen, Login und Umgebungslicht.
 
 ## Hinweis und Lizenz
 
