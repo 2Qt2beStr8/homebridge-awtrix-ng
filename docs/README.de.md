@@ -1,64 +1,130 @@
+<p align="center">
+  <img src="../logo.png" alt="Logo: eine Pixeluhr mit einer Sprechblase darüber" width="128">
+</p>
+
 # AWTRIX NG für Homebridge
 
-[English version](../README.md)
+🇬🇧 [English version](../README.md)
 
-Bringt deine Ulanzi-Pixeluhr in Apple Home: Display schalten, Helligkeit einstellen und Meldungen per Automation auf der Uhr anzeigen.
+Mit diesem Plugin für [Homebridge](https://homebridge.io) kommt deine Ulanzi-Pixeluhr in **Apple Home**, und dein Zuhause auf die Uhr: Display schalten, Meldungen aus deinen Automationen anzeigen und Werte aller deiner Homebridge-Plugins auf der Uhr sehen. Es ist kostenlos und Open Source.
 
 > [!IMPORTANT]
 > Auf der Uhr muss [AWTRIX NG](https://github.com/Blueforcer/awtrix-ng) laufen. Die originale Ulanzi-Firmware und AWTRIX 3 werden nicht unterstützt.
 
 > [!NOTE]
-> Das ist eine Beta. Siehe [Teststand](#teststand).
+> Das ist eine Beta. Unter [Teststand](#teststand) steht, was an echten Uhren getestet ist.
 
-## Was du bekommst
+<p align="center">
+  <img src="how-it-works.de.svg" alt="Das Plugin läuft in Homebridge, spricht in deinem Netzwerk mit der Uhr und zeigt sie in der Home-App. Auf Wunsch liest es Werte deiner anderen Plugins." width="640">
+</p>
 
-| In der Home-App | TC001 | TC002 |
+**Inhalt:** [Funktionen](#das-kann-das-plugin) · [Bald verfügbar](#bald-verfügbar) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Meldungen](#meldungen) · [Werte auf der Uhr](#werte-auf-der-uhr) · [Icons](#icons) · [Gut zu wissen](#gut-zu-wissen) · [Sicherheit](#sicherheit) · [Hilfe](#hilfe-bei-problemen) · [Teststand](#teststand) · [Roadmap](de/Roadmap.md)
+
+## Das kann das Plugin
+
+| Funktion | TC001 | TC002 |
 | --- | :---: | :---: |
-| Display ein und aus, als Lampe | Ja | Ja |
+| Display ein und aus, als Lampe in der Home-App | Ja | Ja |
 | Helligkeit (abschaltbar) | Ja | Ja |
-| Meldungen, je ein Schalter | Ja | Ja |
-| Temperatur und Luftfeuchtigkeit (abschaltbar) | Ja | Kein Sensor |
-| Umgebungslicht (auf Wunsch) | Ja | Kein Sensor |
+| Meldungen aus deinen Automationen | Ja | Ja |
+| Werte aller Homebridge-Plugins auf der Uhr (auf Wunsch) | Ja | Ja |
+| Temperatur und Luftfeuchtigkeit in der Home-App (abschaltbar) | Ja | Kein Sensor |
+| Umgebungslicht in der Home-App (auf Wunsch) | Ja | Kein Sensor |
 
-Das Plugin spricht direkt in deinem Netzwerk mit der Uhr. Es braucht keine Cloud und kein MQTT.
+- **Keine Cloud, kein MQTT, kein Konto:** Das Plugin spricht direkt in deinem Netzwerk mit der Uhr.
+- **Passende Icons sind dabei:** Thermometer, Tür offen oder zu, Akku. Auf der Uhr muss dafür nichts installiert sein.
+- **Rücksichtsvoll:** Deine Apps, Scripts und Einstellungen auf der Uhr rührt das Plugin nicht an. Es fügt nur die Seiten hinzu, die du auswählst.
+- **Nachts dunkel:** Meldungen schalten ein dunkles Display nicht ein, außer du markierst sie als wichtig.
 
-Von sich aus liest das Plugin nur. Auf der Uhr ändert sich nur etwas, wenn du oder eine Automation in der Home-App etwas schaltet. Deine Apps und Scripts auf der Uhr bleiben, wie sie sind.
+## Bald verfügbar
 
-## Einrichtung
+Diese Ideen sind geplant. Einen Termin gibt es nicht, und Pläne können sich ändern.
 
-1. Gib der Uhr im Router eine feste IP-Adresse.
-2. Suche in der Homebridge-Oberfläche nach `@2qt2bestr8/homebridge-awtrix-ng` und installiere das Plugin.
-3. Öffne die Plugin-Einstellungen, füge deine Uhr mit Name und IP-Adresse hinzu und speichere.
-4. Starte Homebridge neu. Im Log steht `connected` mit Modell und Firmware-Version, und die Uhr erscheint in der Home-App.
+| Idee | Was du davon hast |
+| --- | --- |
+| **Matter-Werte** | Werte, die ein Plugin nur über Matter anbietet, zum Beispiel die Leistung einer Steckdose. |
+| **Seiten nur bei Bedarf** | Einen Wert nur zeigen, wenn etwas los ist: Die Tür steht offen, der Kühlschrank ist zu warm. |
+| **Meldungen, die bleiben** | Eine Meldung, die so lange auf der Uhr steht, wie ihr Schalter eingeschaltet ist. |
 
-Voraussetzungen: Homebridge 1.8 oder 2.x, Node.js 22, 24 oder 26.
+**Was fehlt dir?** [Schreib uns deinen Wunsch](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml), gerne auf Deutsch. Das Formular dauert eine Minute. Gibt es deinen Wunsch [schon](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement)? Dann gib ihm einen 👍, damit wir sehen, was am wichtigsten ist.
+
+## Das brauchst du
+
+- eine **Ulanzi TC001 oder TC002** mit AWTRIX NG
+- ein laufendes **Homebridge**, Version 1.8 oder 2
+- **Node.js** 22 (ab 22.12), 24 oder 26
+
+Andere Uhren mit AWTRIX NG sollten auch funktionieren, sind aber nicht getestet.
+
+## Installation Schritt für Schritt
+
+Die Einstellungen des Plugins sind auf Englisch. Die englischen Begriffe stehen deshalb hier immer dabei.
+
+1. Gib der Uhr im Router eine **feste IP-Adresse**.
+2. Öffne die Homebridge-Oberfläche, gehe zu **Plugins**, suche nach `@2qt2bestr8/homebridge-awtrix-ng` und installiere das Plugin.
+3. Öffne die Einstellungen des Plugins. Trage unter **Clocks** einen Namen (*Name*) und die *IP address* ein und speichere.
+4. Stelle weiter unten bei *Language on the clock* **Deutsch** ein, wenn du Werte auf der Uhr anzeigen willst.
+5. Starte Homebridge neu. Im Log steht `connected` mit Modell und Firmware-Version, und die Uhr erscheint in der Home-App.
+
+Empfohlen ist, das Plugin in einer eigenen [Child Bridge](https://github.com/homebridge/homebridge/wiki/Child-Bridges) laufen zu lassen, also in einem getrennten Prozess. Dann betrifft ein Neustart nur dieses Plugin.
 
 ## Meldungen
 
 Jede Meldung ist ein Schalter in der Home-App. Schaltest du ihn ein, zeigt die Uhr den Text, und der Schalter geht von selbst wieder aus. So benutzt du ihn in einer Automation: *Wenn die Haustür geöffnet wird, „Haustür“ einschalten*.
 
-| Einstellung | Bedeutung |
+| Einstellung (unter *Messages*) | Bedeutung |
 | --- | --- |
 | Name | Name des Schalters. Ein neuer Name ergibt einen neuen Schalter. |
 | Text | Was die Uhr zeigt. Ein langer Text läuft einmal ganz durch. |
 | Text color | Farbe aus der Liste oder eine eigene, zum Beispiel `#FF8800`. |
-| Icon | Name oder Nummer eines Icons, das auf der Uhr gespeichert ist. |
+| Icon | Ein Icon aus der Liste oder ein eigenes, siehe [Icons](#icons). |
 | Sound | Name eines Tons, der auf der Uhr gespeichert ist. |
-| Duration | Sekunden. Leer: bis der Text einmal durchgelaufen ist. |
-| Important | Siehe unten. |
+| Duration in seconds | Sekunden. Leer: bis der Text einmal durchgelaufen ist. |
+| Important | Wichtig, siehe unten. |
 | Only on these clocks | Namen der Uhren, mit Komma getrennt. Leer: alle. |
 
-**Nachts:** Ist das Display aus oder gilt gerade die Nachtruhe (Quiet hours), wird eine Meldung nicht gezeigt, auch nicht später. Eine **wichtige** Meldung (Important) kommt immer: Sie schaltet ein dunkles Display für die Dauer der Meldung ein und ersetzt die Meldung, die gerade läuft.
+**Nachts:** Ist das Display aus oder gilt gerade die Nachtruhe (*Quiet hours*), wird eine Meldung nicht gezeigt, auch nicht später. Eine **wichtige** Meldung (*Important*) kommt immer: Sie schaltet ein dunkles Display für die Dauer der Meldung ein und ersetzt die Meldung, die gerade läuft.
 
 Für die Nachtruhe gilt die Uhrzeit des Homebridge-Rechners. In Docker muss dafür die Zeitzone (`TZ`) stimmen.
 
+## Werte auf der Uhr
+
+Die Uhr kann Werte **aller** deiner Homebridge-Plugins als Seiten zwischen ihren eigenen Apps zeigen: die Temperatur eines Raums, ob eine Tür offen ist, wie voll ein Akku ist. Du musst dafür nichts über die anderen Plugins wissen.
+
+1. Das Plugin liest die Werte auf demselben Weg wie die Seite **Geräte** der Homebridge-Oberfläche. Siehst du dort deine Geräte, ist alles bereit. Wenn nicht, schalte in den Homebridge-Einstellungen unter **Start & Umgebung** die **Gerätesteuerung über UI** ein und starte Homebridge neu. Lies bitte vorher den Abschnitt [Sicherheit](#sicherheit). Alles andere im Plugin funktioniert auch ohne diese Einstellung.
+2. Öffne die Einstellungen des Plugins und tippe ganz oben auf **Find devices**.
+3. Tippe neben dem gewünschten Wert auf **Add**. Weiter unten, unter **Values on the clock**, kannst du den Text davor, die Farbe und das Icon ändern.
+4. Speichere und starte Homebridge neu. Die Seite erscheint normalerweise innerhalb einer Minute.
+
+Ein geänderter Wert ist nach etwa fünf Sekunden auf der Uhr. Ist ein Wert nicht mehr bekannt, zum Beispiel weil seine Bridge gestoppt wurde, verschwindet die Seite nach fünf Minuten, statt einen alten Wert zu zeigen. Dasselbe passiert, wenn du einen Wert aus den Einstellungen entfernst.
+
+## Icons
+
+<p align="center">
+  <img src="icons.png" alt="Übersicht der Icons, die das Plugin mitbringt" width="640">
+</p>
+
+- **Automatic:** Bei Werten wählt das Plugin das Icon selbst. Es ändert sich auch mit dem Wert, zum Beispiel wenn eine Tür aufgeht oder ein Akku leer wird.
+- **Aus der Liste:** Wähle für eine Meldung oder einen Wert eines der Icons oben. Sie werden mit dem Text mitgeschickt, auf der Uhr muss nichts installiert sein.
+- **Own icon:** Trage den Namen oder die Nummer eines Icons ein, das [auf der Uhr gespeichert](https://github.com/Blueforcer/awtrix-ng/blob/main/docs/guides/icons.md) ist.
+- **No icon:** Kein Icon, dafür mehr Platz für den Text.
+
 ## Gut zu wissen
 
-- **Automatische Helligkeit der TC001:** Änderst du die Helligkeit in der Home-App, muss das Plugin die automatische Helligkeit abschalten, sonst würde die Uhr den Wert ignorieren. Soll sie an bleiben, schalte in den Plugin-Einstellungen „Brightness slider“ aus.
+- **Automatische Helligkeit der TC001:** Änderst du die Helligkeit in der Home-App, muss das Plugin die automatische Helligkeit abschalten, sonst würde die Uhr den Wert ignorieren. Soll sie an bleiben, schalte in den Plugin-Einstellungen *Brightness slider* aus.
 - **„Alle Lichter aus“** schaltet auch das Display aus, weil es in der Home-App eine Lampe ist.
-- **Temperatur:** Der Sensor sitzt neben den LEDs. Stimmt der Wert nicht, stelle auf der Weboberfläche der Uhr den Temperatur-Offset ein (System > Brightness & sensors).
+- **Temperatur:** Der Sensor sitzt neben den LEDs. Stimmt der Wert nicht, stelle auf der Weboberfläche der Uhr den Temperatur-Offset ein (*System > Brightness & sensors*).
 - **Umgebungslicht:** Die Uhr misst Prozent, HomeKit kennt nur Lux. Aus 45 Prozent werden also 45 Lux.
-- **Aktualisierung:** Das Plugin liest den Zustand alle 30 Sekunden. So lange kann es dauern, bis eine Änderung an der Uhr selbst in der Home-App erscheint.
+- **Änderungen an der Uhr selbst** erscheinen nach spätestens etwa 30 Sekunden in der Home-App.
+- **Neue IP-Adresse:** Räume und Automationen einer Uhr bleiben erhalten. Trage einfach die neue Adresse ein.
+- **Geräte, die direkt in Apple Home sind**, also nicht über Homebridge laufen, kann das Plugin nicht lesen. In Automationen, die eine Meldung auslösen, kannst du sie trotzdem benutzen.
+- **Eigene Werttypen:** Einzelne Plugins benutzen Werte, die nicht allgemein bekannt sind. Sie erscheinen nicht in der Liste.
+
+## Sicherheit
+
+- Das Plugin spricht nur mit deinen Uhren und mit deinem eigenen Homebridge. Es schickt nichts ins Internet und sammelt keine Daten.
+- **Werte auf der Uhr** brauchen die Einstellung **Gerätesteuerung über UI aktivieren**, auch „Insecure Mode“ genannt. Damit kann jeder in deinem Netzwerk, der die PIN deiner Homebridge kennt, ihre Geräte steuern. In den meisten Heimnetzen ist das in Ordnung. Benutze es aber nicht, wenn Fremde in deinem Netzwerk sind. Alle anderen Funktionen laufen ohne diese Einstellung.
+- Der Login einer Uhr steht in der `config.json` von Homebridge. Gib deine Sicherungen deshalb nicht weiter.
 
 ## Hilfe bei Problemen
 
@@ -67,20 +133,38 @@ Für die Nachtruhe gilt die Uhrzeit des Homebridge-Rechners. In Docker muss daf�
 | `no answer` | IP-Adresse prüfen, und ob Homebridge und Uhr im selben Netzwerk sind. |
 | `this clock runs AWTRIX 3` | AWTRIX NG auf der Uhr installieren. |
 | `it asks for a user name and password` | Login der Uhr in den Plugin-Einstellungen eintragen. |
-| `the display is off` | Die Meldung wurde absichtlich ausgelassen. Soll sie trotzdem kommen, „Important“ einschalten. |
+| `the display is off` | Die Meldung wurde absichtlich ausgelassen. Soll sie trotzdem kommen, *Important* einschalten. |
+| `No values can be read from Homebridge` | **Gerätesteuerung über UI** einschalten, siehe [Werte auf der Uhr](#werte-auf-der-uhr). In Docker den Netzwerkmodus `host` benutzen. |
+| `was not found in Homebridge` | Das Gerät ist weg oder wurde neu eingerichtet. Den Wert entfernen und neu hinzufügen. |
 
 „Keine Antwort“ in der Home-App heißt, dass die Uhr zweimal nacheinander nicht geantwortet hat. Das gibt sich von selbst, sobald sie wieder erreichbar ist.
+
+**Fehler melden, Rückmeldung geben oder einen Wunsch äußern**
+
+- [Fehler melden](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=bug-report.yml)
+- [Ein Wert fehlt oder ist falsch](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=value-problem.yml)
+- [Uhr funktioniert](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml)
+- [Wunsch äußern](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml)
+
+Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüllen**. Das Plugin ist ein Hobbyprojekt, deshalb gibt es keine feste Antwortzeit.
 
 ## Teststand
 
 | | Stand |
 | --- | --- |
-| Automatische Tests mit simulierten Uhren | Ja, mit Node.js 22, 24 und 26 |
-| Echte TC001 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen |
-| Echte TC002 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen |
+| Automatische Tests mit simulierten Uhren, mit Node.js 22, 24 und 26 | Ja |
+| Werte eines anderen Plugins, mit Homebridge 2.6.0 und simulierter Uhr | Ja |
+| Echte TC001 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen, auch bei ausgeschaltetem Display |
+| Echte TC002 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen, auch bei ausgeschaltetem Display |
 
-Noch nicht an einer echten Uhr bestätigt: Icons, Töne, Nachtruhe, wichtige Meldungen, Login und Umgebungslicht.
+Noch nicht an einer echten Uhr bestätigt: Werte anderer Plugins, Icons, Töne, Nachtruhe, wichtige Meldungen, Login und Umgebungslicht.
 
-## Hinweis und Lizenz
+## Hinweise und Lizenz
 
-Unabhängiges Projekt, nicht verbunden mit Ulanzi, AWTRIX, Homebridge oder Apple. [MIT-Lizenz](../LICENSE).
+- Dieses Plugin ist ein unabhängiges Hobbyprojekt. Es ist **kein offizielles Produkt von Ulanzi, AWTRIX, Apple oder Homebridge**. Keiner von ihnen ist daran beteiligt, unterstützt es oder ist dafür verantwortlich.
+- Ulanzi, AWTRIX, AWTRIX NG, Apple, Apple Home, HomeKit, Matter, Homebridge und alle anderen Produkt- und Firmennamen gehören ihren jeweiligen Inhabern. Sie werden nur genannt, um zu beschreiben, womit das Plugin funktioniert.
+- Das Plugin enthält keinen Code, keine Schriften, Icons oder Logos von Ulanzi oder AWTRIX NG. Logo und Icons wurden für dieses Projekt gezeichnet.
+- Die Firmware AWTRIX NG gehört nicht zu diesem Plugin. Sie hat eine eigene [Lizenz](https://github.com/Blueforcer/awtrix-ng/blob/main/LICENSE.md), und du installierst sie auf eigene Gefahr.
+- Die Software wird ohne jede Gewährleistung bereitgestellt, die Nutzung erfolgt auf eigene Gefahr.
+
+Lizenz: [MIT](../LICENSE). Änderungen: [CHANGELOG](../CHANGELOG.md).

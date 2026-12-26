@@ -19,23 +19,18 @@ jobs:
       - run: npm install --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000
       - run: npm run lint
       - run: npm test
-      # Trusted publishing only works once the package exists on npm. The very first release
-      # therefore needs the secret NPM_TOKEN (a stage-only token). After that, set up the trusted
-      # publisher on npmjs.com and delete the secret and the token.
       - name: Stage package for approval
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
             echo "The release tag $GITHUB_REF_NAME does not match version $VERSION in package.json."
             exit 1
           fi
-          # Until there is a real version on npm, a beta is tagged as latest. Otherwise Homebridge
-          # would only see the empty placeholder 0.0.0-stage that npm creates for a new package.
+          # Until there is a stable version on npm, every beta is tagged as latest.
+          # Otherwise Homebridge would go on offering the first beta.
           LATEST=$(npm view "$(node -p "require('./package.json').name")" dist-tags.latest 2>/dev/null || true)
           case "$VERSION" in
-            *-*) case "$LATEST" in ''|0.0.0-stage) TAG=latest ;; *) TAG=beta ;; esac ;;
+            *-*) case "$LATEST" in ''|*-*) TAG=latest ;; *) TAG=beta ;; esac ;;
             *) TAG=latest ;;
           esac
           echo "Version $VERSION, tag $TAG"

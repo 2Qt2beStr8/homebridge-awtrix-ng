@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.0.0-beta.2
+
+Beta. Display and messages have been tested on a real TC001 and TC002. Values and icons have been tested with a real Homebridge, but not yet on a real clock.
+
+- New: values of all your Homebridge plugins on the clock, for example temperatures, doors, batteries. Tap "Find devices" in the plugin settings and choose them from a list. A changed value arrives within about five seconds.
+- This needs the Homebridge setting "Enable UI Accessory Control". Everything else works without it.
+- New: 34 icons come with the plugin and are sent along with the text. For values, the plugin chooses a fitting one, for example an open or a closed door. Icons that are stored on the clock can still be used.
+- New: language on the clock (English or German) and Celsius or Fahrenheit.
+- Pages come back by themselves after a restart of the clock, and disappear when their value is no longer known.
+- New logo, German guide, roadmap and forms for reports and wishes.
+- Node.js 22 needs version 22.12 or later.
+
 ## 1.0.0-beta.1
 
 First beta. It has only been tested with simulated clocks so far, not on a real TC001 or TC002.

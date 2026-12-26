@@ -1,0 +1,61 @@
+name: Clock works
+description: Tell us which clock you use successfully (or with problems), so the testing status grows
+labels: [clock-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. Reports of what works are as valuable as bug reports. They let us mark functions as tested in the README.
+
+        **Please remove personal data before you post anything:** passwords, the PIN of your Homebridge and IP addresses.
+
+        🇩🇪 Du darfst gerne auf Deutsch schreiben.
+  - type: dropdown
+    id: clock
+    attributes:
+      label: Clock
+      options:
+        - Ulanzi TC001
+        - Ulanzi TC002
+        - Another clock with AWTRIX NG (please name it in the notes)
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works as expected
+        - Works, with small problems
+        - Does not work
+    validations:
+      required: true
+  - type: checkboxes
+    id: tested
+    attributes:
+      label: What you tested
+      options:
+        - label: Display on and off
+        - label: Brightness
+        - label: Messages
+        - label: Important messages and quiet hours
+        - label: Sounds
+        - label: Values of other plugins
+        - label: Automatic icons
+        - label: Own icons that are stored on the clock
+        - label: Temperature and humidity of the clock
+        - label: Login on the clock
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that did not work or looked odd.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Plugin, AWTRIX NG and Homebridge versions
+      placeholder: Plugin 1.0.0, AWTRIX NG 1.3.0, Homebridge 2.6.0
+    validations:
+      required: true

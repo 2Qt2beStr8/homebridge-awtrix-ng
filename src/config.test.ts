@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { homeName, parseAddress, readSettings } from './config.js';
+import { ICON_NAMES } from './icons.js';
 import { PLATFORM_NAME } from './settings.js';
 
 const read = (config: Record<string, unknown>) => readSettings({ platform: 'AwtrixNG', ...config });
@@ -45,7 +46,7 @@ test('reads all fields of a message', () => {
   });
   assert.deepEqual(problems, []);
   assert.deepEqual(messages[0], {
-    name: 'A', text: 'a', color: '#FF0000', icon: '1234', sound: 'chime', durationMs: 10_000, important: true, clocks: ['Kitchen'],
+    name: 'A', text: 'a', color: '#FF0000', icon: { kind: 'stored', name: '1234' }, sound: 'chime', durationMs: 10_000, important: true, clocks: ['Kitchen'],
   });
   assert.equal(messages[1]?.color, '#F80');
   assert.deepEqual(messages[1]?.clocks, ['Kitchen']);
@@ -79,6 +80,46 @@ test('reports wrong entries and notes that the list is incomplete', () => {
   ]);
 });
 
+test('reads the choice of an icon', () => {
+  const icon = (extra: Record<string, unknown>) => read({ clocks: [clock], messages: [{ name: 'A', text: 'a', ...extra }] }).messages[0]?.icon;
+  assert.equal(icon({}), undefined);
+  assert.equal(icon({ icon: 'none' }), undefined);
+  assert.equal(icon({ icon: 'custom' }), undefined);
+  assert.deepEqual(icon({ icon: 'bell' }), { kind: 'builtin', name: 'bell' });
+  assert.deepEqual(icon({ icon: 'custom', customIcon: 'bell' }), { kind: 'stored', name: 'bell' });
+  const value = (extra: Record<string, unknown>) => read({ values: [{ title: 'A', source: 'a', ...extra }] }).values[0]?.icon;
+  assert.deepEqual(value({}), { kind: 'auto' });
+  assert.deepEqual(value({ icon: 'auto' }), { kind: 'auto' });
+  assert.equal(value({ icon: 'none' }), undefined);
+});
+
+test('reads values and gives every page a valid name', () => {
+  const { values, format, problems } = read({
+    clocks: [clock],
+    language: 'de',
+    temperatureUnit: 'fahrenheit',
+    values: [
+      { title: 'Küche: Current Temperature', label: 'Küche', source: 'A/1/8/CurrentTemperature', color: '#00CCFF', icon: 'thermo', clocks: 'Kitchen' },
+      { title: '🔥', source: 'A/2/8/CurrentTemperature' },
+      { title: 'Again', source: 'A/1/8/CurrentTemperature' },
+      { title: 'Küche: Current Temperature', source: 'A/1/8/CurrentTemperature' },
+      { title: 'By hand' },
+      { color: 'default' },
+    ],
+  });
+  assert.deepEqual(format, { language: 'de', fahrenheit: true });
+  assert.deepEqual(problems, [
+    'Value "Küche: Current Temperature": this value is already in the settings.',
+    'Value "By hand": choose it from the list at the top of the plugin settings.',
+  ]);
+  assert.deepEqual(values[0], {
+    page: values[0]?.page, title: 'Küche: Current Temperature', source: 'A/1/8/CurrentTemperature', label: 'Küche', color: '#00CCFF', icon: { kind: 'stored', name: 'thermo' }, clocks: ['Kitchen'],
+  });
+  assert.match(values[0]?.page ?? '', /^hb-kueche-current-tempe-[0-9a-f]{6}$/);
+  assert.match(values[1]?.page ?? '', /^hb-[0-9a-f]{6}$/);
+  assert.equal(new Set(values.map(value => value.page)).size, 3);
+});
+
 test('ignores empty rows and empty fields of the settings page', () => {
   const settings = read({
     clocks: [clock, { brightness: true, sensors: true }],
@@ -99,11 +140,16 @@ test('survives settings of the wrong type', () => {
 test('the settings page offers what the plugin reads', () => {
   const schema = JSON.parse(readFileSync(new URL('../config.schema.json', import.meta.url), 'utf8')) as {
     pluginAlias: string;
-    schema: { properties: { messages: { items: { properties: { color: { oneOf: { enum: string[] }[] } } } } } };
+    schema: { properties: Record<'messages' | 'values', { items: { properties: Record<'color' | 'icon', { default: string; oneOf: { enum: string[] }[] }> } }> };
   };
   assert.equal(schema.pluginAlias, PLATFORM_NAME);
   for (const color of schema.schema.properties.messages.items.properties.color.oneOf.flatMap(item => item.enum)) {
     const { problems } = read({ clocks: [clock], messages: [{ name: 'A', text: 'a', color, customColor: '#123456' }] });
     assert.deepEqual(problems, [], color);
+  }
+  for (const [kind, others] of [['messages', ['none', 'custom']], ['values', ['auto', 'none', 'custom']]] as const) {
+    const offered = schema.schema.properties[kind].items.properties.icon.oneOf.flatMap(item => item.enum);
+    assert.deepEqual(offered.toSorted(), [...others, ...ICON_NAMES].toSorted(), kind);
+    assert.equal(schema.schema.properties[kind].items.properties.icon.default, others[0]);
   }
 });

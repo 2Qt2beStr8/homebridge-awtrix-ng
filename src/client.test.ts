@@ -16,10 +16,10 @@ test('reads both clocks', async t => {
   t.after(() => Promise.all([small.stop(), large.stop()]));
 
   assert.deepEqual(await new ClockClient({ host: '127.0.0.1', port: small.port }).device(), {
-    uid: 'a4cf12ab34cd', version: '1.3.0', model: 'Ulanzi TC001 / ESP32', power: true, brightness: 120, temperature: 21.5, humidity: 42, lightLevel: 29.3,
+    uid: 'a4cf12ab34cd', version: '1.3.0', model: 'Ulanzi TC001 / ESP32', uptime: 100, power: true, brightness: 120, temperature: 21.5, humidity: 42, lightLevel: 29.3,
   });
   assert.deepEqual(await new ClockClient({ host: '127.0.0.1', port: large.port }).device(), {
-    uid: 'b4cf12ab34cd', version: '1.3.0', model: 'Ulanzi TC002', power: true, brightness: 120, temperature: undefined, humidity: undefined, lightLevel: undefined,
+    uid: 'b4cf12ab34cd', version: '1.3.0', model: 'Ulanzi TC002', uptime: 100, power: true, brightness: 120, temperature: undefined, humidity: undefined, lightLevel: undefined,
   });
 });
 

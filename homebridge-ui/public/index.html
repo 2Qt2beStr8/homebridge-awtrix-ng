@@ -1,0 +1,141 @@
+<style>
+  .values-device { margin: 1rem 0 0.25rem; font-weight: 600; overflow-wrap: anywhere; }
+  .values-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0; border-top: 1px solid rgba(128, 128, 128, 0.35); }
+  .values-icon { width: 40px; height: 40px; flex: none; padding: 4px; border-radius: 6px; background: #000; image-rendering: pixelated; box-sizing: border-box; }
+  .values-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .values-row .btn { min-width: 5.5rem; min-height: 2.75rem; margin: 0; }
+  #values-status:empty { display: none; }
+</style>
+
+<h5>Show values on the clock</h5>
+<p>The plugin finds the devices of all your Homebridge plugins by itself. Tap <strong>Add</strong> next to a value to show it as a page on the clock.</p>
+<button id="values-load" type="button" class="btn btn-primary">Find devices</button>
+<p id="values-status" class="mt-3" role="status" aria-live="polite"></p>
+<div id="values-box" hidden>
+  <input id="values-search" type="search" class="form-control" placeholder="Search, for example kitchen or temperature" aria-label="Search the values">
+  <div id="values-list"></div>
+</div>
+<hr>
+
+<script>
+(() => {
+  const PLATFORM = 'AwtrixNG';
+  /** More rows make the page slow on a phone. The search finds the rest. */
+  const MAX_ROWS = 60;
+  const loadButton = document.getElementById('values-load');
+  const status = document.getElementById('values-status');
+  const box = document.getElementById('values-box');
+  const search = document.getElementById('values-search');
+  const list = document.getElementById('values-list');
+  let values = [];
+
+  const setStatus = (message, isError = false) => {
+    status.textContent = isError ? `Error: ${message}` : message;
+    status.style.fontWeight = isError ? '600' : '';
+  };
+
+  /** The settings as they are right now, with everything that was typed into the form. */
+  const readBlocks = async () => {
+    const blocks = await homebridge.getPluginConfig();
+    if (!blocks.some(block => block.platform === PLATFORM)) {
+      blocks.push({ platform: PLATFORM, name: 'AWTRIX NG' });
+    }
+    return blocks;
+  };
+  const chosenIn = blocks => {
+    const block = blocks.find(item => item.platform === PLATFORM);
+    return Array.isArray(block.values) ? block.values : [];
+  };
+
+  const toggle = async (item, button) => {
+    button.disabled = true;
+    try {
+      const blocks = await readBlocks();
+      const chosen = chosenIn(blocks);
+      const remove = chosen.some(value => value?.source === item.source);
+      const block = blocks.find(entry => entry.platform === PLATFORM);
+      block.values = remove
+        ? chosen.filter(value => value?.source !== item.source)
+        // The form can add empty rows. They are dropped here.
+        : [...chosen.filter(value => value?.source), { title: `${item.device}: ${item.value}`, label: item.device, color: 'default', icon: 'auto', source: item.source }];
+      await homebridge.updatePluginConfig(blocks);
+      setStatus(remove
+        ? `Removed: ${item.device}, ${item.value}. Tap Save at the bottom.`
+        : `Added: ${item.device}, ${item.value}. You can change its text, color and icon below. Then tap Save at the bottom.`);
+      await render();
+    } catch (error) {
+      setStatus(error?.message || 'The settings could not be changed.', true);
+      button.disabled = false;
+    }
+  };
+
+  const render = async () => {
+    const chosen = new Set(chosenIn(await readBlocks()).map(value => value?.source));
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = values.filter(item => words.every(word => `${item.device} ${item.value}`.toLowerCase().includes(word)));
+    const rows = [];
+    let device;
+    for (const item of matches.slice(0, MAX_ROWS)) {
+      if (item.device !== device) {
+        device = item.device;
+        const title = document.createElement('div');
+        title.className = 'values-device';
+        title.textContent = device;
+        rows.push(title);
+      }
+      const isChosen = chosen.has(item.source);
+      const row = document.createElement('div');
+      row.className = 'values-row';
+      const icon = document.createElement('img');
+      icon.className = 'values-icon';
+      icon.alt = '';
+      icon.src = item.icon;
+      const text = document.createElement('div');
+      text.className = 'values-text';
+      text.textContent = `${item.value}: ${item.text}${isChosen ? ' (on the clock)' : ''}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `btn ${isChosen ? 'btn-secondary' : 'btn-primary'}`;
+      button.textContent = isChosen ? 'Remove' : 'Add';
+      button.setAttribute('aria-label', `${button.textContent} ${item.device}, ${item.value}`);
+      button.addEventListener('click', () => void toggle(item, button));
+      row.append(icon, text, button);
+      rows.push(row);
+    }
+    if (matches.length === 0 || matches.length > MAX_ROWS) {
+      const note = document.createElement('p');
+      note.className = 'mt-3';
+      note.textContent = matches.length === 0 ? 'Nothing found.' : `${matches.length - MAX_ROWS} more. Use the search to find them.`;
+      rows.push(note);
+    }
+    list.replaceChildren(...rows);
+  };
+
+  loadButton.addEventListener('click', async () => {
+    loadButton.disabled = true;
+    setStatus('Searching. This takes up to 15 seconds…');
+    try {
+      const block = (await readBlocks()).find(item => item.platform === PLATFORM);
+      values = await homebridge.request('/values', { language: block.language, temperatureUnit: block.temperatureUnit });
+      box.hidden = false;
+      setStatus(`${values.length} values found.`);
+      await render();
+    } catch (error) {
+      setStatus(error?.message || 'The devices could not be read.', true);
+    } finally {
+      loadButton.disabled = false;
+    }
+  });
+  search.addEventListener('input', () => void render());
+
+  homebridge.addEventListener('ready', async () => {
+    try {
+      // Without this, the form stays empty when the plugin has not been set up yet.
+      await homebridge.updatePluginConfig(await readBlocks());
+    } catch (error) {
+      setStatus(error?.message || 'The plugin settings could not be loaded.', true);
+    }
+    homebridge.showSchemaForm();
+  });
+})();
+</script>

@@ -1,4 +1,8 @@
+import { createHash } from 'node:crypto';
 import type { PlatformConfig } from 'homebridge';
+import type { FormatOptions } from './format.js';
+import { isIconName } from './icons.js';
+import type { IconName } from './icons.js';
 import { parseTime } from './quiet-hours.js';
 import type { QuietHours } from './quiet-hours.js';
 
@@ -7,6 +11,9 @@ export interface Address {
   host: string;
   port: number;
 }
+
+/** auto: the plugin chooses. builtin: an icon of the plugin. stored: an icon on the clock. */
+export type IconChoice = { kind: 'auto' } | { kind: 'builtin'; name: IconName } | { kind: 'stored'; name: string } | undefined;
 
 export interface ClockSettings {
   name: string;
@@ -24,7 +31,7 @@ export interface MessageSettings {
   name: string;
   text: string;
   color: string | undefined;
-  icon: string | undefined;
+  icon: IconChoice;
   sound: string | undefined;
   durationMs: number | undefined;
   /** Shown during the quiet hours and on a display that is off, too. */
@@ -33,9 +40,26 @@ export interface MessageSettings {
   clocks: string[] | undefined;
 }
 
+/** A HomeKit value that is shown as a page on the clock. */
+export interface ValueSettings {
+  /** Name of the page on the clock. */
+  page: string;
+  /** Name for the log. */
+  title: string;
+  /** Which value it is, see values.ts. */
+  source: string;
+  /** Text in front of the value. */
+  label: string | undefined;
+  color: string | undefined;
+  icon: IconChoice;
+  clocks: string[] | undefined;
+}
+
 export interface Settings {
   clocks: ClockSettings[];
   messages: MessageSettings[];
+  values: ValueSettings[];
+  format: FormatOptions;
   quietHours: QuietHours | undefined;
   /** What is wrong in the settings, for the log. */
   problems: string[];
@@ -86,6 +110,32 @@ export function parseAddress(input: string): Address | undefined {
   }
 }
 
+/** The clock allows 32 characters for the name of a page: letters, digits, _ and -. */
+function pageName(title: string, source: string): string {
+  const readable = title
+    .toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .normalize('NFD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, 20)
+    .replace(/^-+|-+$/g, '');
+  const id = createHash('sha256').update(source).digest('hex').slice(0, 6);
+  return ['hb', readable, id].filter(part => part.length > 0).join('-');
+}
+
+function readIcon(entry: Record<string, unknown>): IconChoice {
+  const choice = text(entry['icon']);
+  if (choice === 'auto') {
+    return { kind: 'auto' };
+  }
+  const name = choice === 'custom' ? text(entry['customIcon']) : choice;
+  if (!name || name === 'none') {
+    return undefined;
+  }
+  // "Own icon" always means the icon on the clock, even if the plugin has one with the same name.
+  return choice !== 'custom' && isIconName(name) ? { kind: 'builtin', name } : { kind: 'stored', name };
+}
+
 function parseColor(value: string): string | undefined {
   const match = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(value);
   return match?.[1] ? `#${match[1].toUpperCase()}` : undefined;
@@ -98,6 +148,27 @@ function isFilled(entry: Record<string, unknown>, keys: string[]): boolean {
 
 export function readSettings(config: PlatformConfig): Settings {
   const problems: string[] = [];
+
+  const readColor = (entry: Record<string, unknown>, label: string): string | undefined => {
+    const choice = text(entry['color']) ?? 'default';
+    const wanted = choice === 'custom' ? text(entry['customColor']) : choice;
+    if (!wanted || wanted === 'default') {
+      return undefined;
+    }
+    const color = parseColor(wanted);
+    if (!color) {
+      problems.push(`${label}: "${wanted}" is not a color. Example: #FF8800. The text color of the clock is used.`);
+    }
+    return color;
+  };
+  const readClocks = (entry: Record<string, unknown>, label: string): string[] | undefined => {
+    const chosen = Array.isArray(entry['clocks']) ? entry['clocks'] : (text(entry['clocks']) ?? '').split(',');
+    const names = chosen.map(item => homeName(text(item) ?? '')).filter(item => item.length > 0);
+    for (const unknown of names.filter(item => !clocks.some(clock => clock.name === item))) {
+      problems.push(`${label}: there is no clock called "${unknown}".`);
+    }
+    return names.length > 0 ? names : undefined;
+  };
 
   const clocks: ClockSettings[] = [];
   const clockEntries = list(config['clocks']).map(record).filter(entry => isFilled(entry, ['name', 'host']));
@@ -144,34 +215,47 @@ export function readSettings(config: PlatformConfig): Settings {
       continue;
     }
 
-    const choice = text(entry['color']) ?? 'default';
-    const wanted = choice === 'custom' ? text(entry['customColor']) : choice;
-    const color = wanted && wanted !== 'default' ? parseColor(wanted) : undefined;
-    if (wanted && wanted !== 'default' && !color) {
-      problems.push(`${label}: "${wanted}" is not a color. Example: #FF8800. The text color of the clock is used.`);
-    }
-
+    const color = readColor(entry, label);
     const seconds = entry['duration'];
     const validDuration = typeof seconds === 'number' && seconds >= 1 && seconds <= MAX_DURATION_SECONDS;
     if (seconds !== undefined && seconds !== null && seconds !== 0 && !validDuration) {
       problems.push(`${label}: the duration must be between 1 and ${MAX_DURATION_SECONDS} seconds. It is ignored.`);
     }
 
-    const chosen = Array.isArray(entry['clocks']) ? entry['clocks'] : (text(entry['clocks']) ?? '').split(',');
-    const names = chosen.map(item => homeName(text(item) ?? '')).filter(item => item.length > 0);
-    for (const unknown of names.filter(item => !clocks.some(clock => clock.name === item))) {
-      problems.push(`${label}: there is no clock called "${unknown}".`);
-    }
-
     messages.push({
       name,
       text: content,
       color,
-      icon: text(entry['icon']),
+      icon: readIcon(entry),
       sound: text(entry['sound']),
       durationMs: validDuration ? Math.round(seconds * 1000) : undefined,
       important: entry['important'] === true,
-      clocks: names.length > 0 ? names : undefined,
+      clocks: readClocks(entry, label),
+    });
+  }
+
+  const values: ValueSettings[] = [];
+  for (const entry of list(config['values']).map(record).filter(item => isFilled(item, ['title', 'source', 'label']))) {
+    const source = text(entry['source']);
+    const title = text(entry['title']) ?? text(entry['label']) ?? 'Value';
+    const label = `Value "${title}"`;
+    if (!source) {
+      problems.push(`${label}: choose it from the list at the top of the plugin settings.`);
+      continue;
+    }
+    const page = pageName(title, source);
+    if (values.some(value => value.page === page)) {
+      problems.push(`${label}: this value is already in the settings.`);
+      continue;
+    }
+    values.push({
+      page,
+      title,
+      source,
+      label: text(entry['label']),
+      color: readColor(entry, label),
+      icon: entry['icon'] === undefined ? { kind: 'auto' } : readIcon(entry),
+      clocks: readClocks(entry, label),
     });
   }
 
@@ -192,6 +276,8 @@ export function readSettings(config: PlatformConfig): Settings {
   return {
     clocks,
     messages,
+    values,
+    format: { language: config['language'] === 'de' ? 'de' : 'en', fahrenheit: config['temperatureUnit'] === 'fahrenheit' },
     quietHours,
     problems,
     clocksComplete: clocks.length === clockEntries.length,

@@ -2,6 +2,8 @@ import { EventEmitter } from 'node:events';
 import * as hap from '@homebridge/hap-nodejs';
 import type { API, Logging, PlatformAccessory, PlatformConfig } from 'homebridge';
 import { AwtrixPlatform } from '../platform.js';
+import type { Client } from '../values.js';
+import type { FakeHome } from './fake-home.js';
 
 /** The part of PlatformAccessory that the plugin uses, on top of the real HomeKit classes. */
 class FakeAccessory {
@@ -33,6 +35,8 @@ class FakeAccessory {
 export class FakeHomebridge {
   readonly accessories = new Map<string, PlatformAccessory>();
   readonly lines: string[] = [];
+  /** The devices of other plugins. */
+  home: FakeHome | undefined;
   private events = new EventEmitter();
 
   start(config: Record<string, unknown>): void {
@@ -54,7 +58,13 @@ export class FakeHomebridge {
       this.lines.push(`${level}: ${text}`);
     };
     const log = { info: write('info'), warn: write('warn'), error: write('error'), debug: write('debug') } as unknown as Logging;
-    const platform = new AwtrixPlatform(log, { platform: 'AwtrixNG', ...config } as PlatformConfig, api);
+    const { home } = this;
+    class TestPlatform extends AwtrixPlatform {
+      protected override homeClient(): Client | undefined {
+        return home?.client;
+      }
+    }
+    const platform = new TestPlatform(log, { platform: 'AwtrixNG', ...config } as PlatformConfig, api);
     this.accessories.forEach(accessory => platform.configureAccessory(accessory));
     events.emit('didFinishLaunching');
   }

@@ -1,6 +1,7 @@
 import type { API, PlatformAccessory } from 'homebridge';
 import type { Notification } from './client.js';
 import type { MessageSettings } from './config.js';
+import { iconImage } from './icons.js';
 
 /** How long the switch stays on after a message was sent. */
 const RESET_MS = 1_000;
@@ -11,7 +12,8 @@ export function toNotification(message: MessageSettings): Notification {
     // Without a duration, a long text runs through once. It is not cut off in the middle.
     repeat: 1,
     ...(message.color && { textColor: message.color }),
-    ...(message.icon && { icon: message.icon }),
+    ...(message.icon?.kind === 'builtin' && { icon: iconImage(message.icon.name) }),
+    ...(message.icon?.kind === 'stored' && { icon: message.icon.name }),
     ...(message.sound && { sound: message.sound }),
     ...(message.durationMs && { durationMs: message.durationMs }),
     // An important message lights up a dark display and does not wait behind other messages.

@@ -63,6 +63,358 @@
           }
         }
       },
+      "values": {
+        "title": "Values",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "title": "Value",
+              "type": "string",
+              "readonly": true,
+              "description": "Added with the list at the top of this page."
+            },
+            "label": {
+              "title": "Text in front of the value",
+              "type": "string",
+              "placeholder": "Kitchen",
+              "description": "Leave empty to show only the value. A short text does not have to scroll."
+            },
+            "color": {
+              "title": "Text color",
+              "type": "string",
+              "default": "default",
+              "oneOf": [
+                {
+                  "title": "As set on the clock",
+                  "enum": [
+                    "default"
+                  ]
+                },
+                {
+                  "title": "White",
+                  "enum": [
+                    "#FFFFFF"
+                  ]
+                },
+                {
+                  "title": "Red",
+                  "enum": [
+                    "#FF0000"
+                  ]
+                },
+                {
+                  "title": "Orange",
+                  "enum": [
+                    "#FF8800"
+                  ]
+                },
+                {
+                  "title": "Yellow",
+                  "enum": [
+                    "#FFFF00"
+                  ]
+                },
+                {
+                  "title": "Green",
+                  "enum": [
+                    "#00FF00"
+                  ]
+                },
+                {
+                  "title": "Light blue",
+                  "enum": [
+                    "#00CCFF"
+                  ]
+                },
+                {
+                  "title": "Blue",
+                  "enum": [
+                    "#0000FF"
+                  ]
+                },
+                {
+                  "title": "Purple",
+                  "enum": [
+                    "#AA00FF"
+                  ]
+                },
+                {
+                  "title": "Pink",
+                  "enum": [
+                    "#FF00AA"
+                  ]
+                },
+                {
+                  "title": "Own color",
+                  "enum": [
+                    "custom"
+                  ]
+                }
+              ]
+            },
+            "customColor": {
+              "title": "Own color",
+              "type": "string",
+              "placeholder": "#FF8800",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].color === 'custom';"
+              }
+            },
+            "icon": {
+              "title": "Icon",
+              "type": "string",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "title": "Automatic",
+                  "enum": [
+                    "auto"
+                  ]
+                },
+                {
+                  "title": "No icon",
+                  "enum": [
+                    "none"
+                  ]
+                },
+                {
+                  "title": "Bell",
+                  "enum": [
+                    "bell"
+                  ]
+                },
+                {
+                  "title": "Warning",
+                  "enum": [
+                    "warning"
+                  ]
+                },
+                {
+                  "title": "Check mark",
+                  "enum": [
+                    "ok"
+                  ]
+                },
+                {
+                  "title": "Door open",
+                  "enum": [
+                    "door-open"
+                  ]
+                },
+                {
+                  "title": "Door closed",
+                  "enum": [
+                    "door-closed"
+                  ]
+                },
+                {
+                  "title": "Lock open",
+                  "enum": [
+                    "lock-open"
+                  ]
+                },
+                {
+                  "title": "Lock closed",
+                  "enum": [
+                    "lock-closed"
+                  ]
+                },
+                {
+                  "title": "Mail",
+                  "enum": [
+                    "mail"
+                  ]
+                },
+                {
+                  "title": "Washing machine",
+                  "enum": [
+                    "washer"
+                  ]
+                },
+                {
+                  "title": "Person",
+                  "enum": [
+                    "person"
+                  ]
+                },
+                {
+                  "title": "Person (dim)",
+                  "enum": [
+                    "person-away"
+                  ]
+                },
+                {
+                  "title": "House",
+                  "enum": [
+                    "home"
+                  ]
+                },
+                {
+                  "title": "Heart",
+                  "enum": [
+                    "heart"
+                  ]
+                },
+                {
+                  "title": "Lamp on",
+                  "enum": [
+                    "light-on"
+                  ]
+                },
+                {
+                  "title": "Lamp off",
+                  "enum": [
+                    "light-off"
+                  ]
+                },
+                {
+                  "title": "Sun",
+                  "enum": [
+                    "sun"
+                  ]
+                },
+                {
+                  "title": "Rain",
+                  "enum": [
+                    "rain"
+                  ]
+                },
+                {
+                  "title": "Thermometer",
+                  "enum": [
+                    "thermometer"
+                  ]
+                },
+                {
+                  "title": "Drop",
+                  "enum": [
+                    "drop"
+                  ]
+                },
+                {
+                  "title": "Flame",
+                  "enum": [
+                    "flame"
+                  ]
+                },
+                {
+                  "title": "Snowflake",
+                  "enum": [
+                    "snowflake"
+                  ]
+                },
+                {
+                  "title": "Fan",
+                  "enum": [
+                    "fan"
+                  ]
+                },
+                {
+                  "title": "Air",
+                  "enum": [
+                    "air"
+                  ]
+                },
+                {
+                  "title": "Blind",
+                  "enum": [
+                    "blind"
+                  ]
+                },
+                {
+                  "title": "Plug",
+                  "enum": [
+                    "plug"
+                  ]
+                },
+                {
+                  "title": "Lightning",
+                  "enum": [
+                    "energy"
+                  ]
+                },
+                {
+                  "title": "Power on",
+                  "enum": [
+                    "power"
+                  ]
+                },
+                {
+                  "title": "Power off",
+                  "enum": [
+                    "power-off"
+                  ]
+                },
+                {
+                  "title": "Battery full",
+                  "enum": [
+                    "battery-full"
+                  ]
+                },
+                {
+                  "title": "Battery half",
+                  "enum": [
+                    "battery-half"
+                  ]
+                },
+                {
+                  "title": "Battery low",
+                  "enum": [
+                    "battery-low"
+                  ]
+                },
+                {
+                  "title": "Gauge",
+                  "enum": [
+                    "gauge"
+                  ]
+                },
+                {
+                  "title": "Hourglass",
+                  "enum": [
+                    "hourglass"
+                  ]
+                },
+                {
+                  "title": "Shield",
+                  "enum": [
+                    "shield"
+                  ]
+                },
+                {
+                  "title": "Own icon",
+                  "enum": [
+                    "custom"
+                  ]
+                }
+              ],
+              "description": "Automatic: the plugin chooses an icon that fits the value, for example an open or a closed door."
+            },
+            "customIcon": {
+              "title": "Own icon",
+              "type": "string",
+              "description": "Name or number of an icon that is stored on the clock. Without a matching icon only the text is shown.",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
+              }
+            },
+            "clocks": {
+              "title": "Only on these clocks",
+              "type": "string",
+              "placeholder": "Kitchen clock, Bedroom clock",
+              "description": "Names of the clocks as entered above, separated by commas. Leave empty for all clocks."
+            },
+            "source": {
+              "title": "Technical name",
+              "type": "string",
+              "readonly": true,
+              "description": "Tells the plugin which value this is. Please do not change it."
+            }
+          }
+        }
+      },
       "messages": {
         "title": "Messages",
         "type": "array",
@@ -165,7 +517,233 @@
             "icon": {
               "title": "Icon",
               "type": "string",
-              "description": "Name or number of an icon that is stored on the clock. Without a matching icon only the text is shown."
+              "default": "none",
+              "oneOf": [
+                {
+                  "title": "No icon",
+                  "enum": [
+                    "none"
+                  ]
+                },
+                {
+                  "title": "Bell",
+                  "enum": [
+                    "bell"
+                  ]
+                },
+                {
+                  "title": "Warning",
+                  "enum": [
+                    "warning"
+                  ]
+                },
+                {
+                  "title": "Check mark",
+                  "enum": [
+                    "ok"
+                  ]
+                },
+                {
+                  "title": "Door open",
+                  "enum": [
+                    "door-open"
+                  ]
+                },
+                {
+                  "title": "Door closed",
+                  "enum": [
+                    "door-closed"
+                  ]
+                },
+                {
+                  "title": "Lock open",
+                  "enum": [
+                    "lock-open"
+                  ]
+                },
+                {
+                  "title": "Lock closed",
+                  "enum": [
+                    "lock-closed"
+                  ]
+                },
+                {
+                  "title": "Mail",
+                  "enum": [
+                    "mail"
+                  ]
+                },
+                {
+                  "title": "Washing machine",
+                  "enum": [
+                    "washer"
+                  ]
+                },
+                {
+                  "title": "Person",
+                  "enum": [
+                    "person"
+                  ]
+                },
+                {
+                  "title": "Person (dim)",
+                  "enum": [
+                    "person-away"
+                  ]
+                },
+                {
+                  "title": "House",
+                  "enum": [
+                    "home"
+                  ]
+                },
+                {
+                  "title": "Heart",
+                  "enum": [
+                    "heart"
+                  ]
+                },
+                {
+                  "title": "Lamp on",
+                  "enum": [
+                    "light-on"
+                  ]
+                },
+                {
+                  "title": "Lamp off",
+                  "enum": [
+                    "light-off"
+                  ]
+                },
+                {
+                  "title": "Sun",
+                  "enum": [
+                    "sun"
+                  ]
+                },
+                {
+                  "title": "Rain",
+                  "enum": [
+                    "rain"
+                  ]
+                },
+                {
+                  "title": "Thermometer",
+                  "enum": [
+                    "thermometer"
+                  ]
+                },
+                {
+                  "title": "Drop",
+                  "enum": [
+                    "drop"
+                  ]
+                },
+                {
+                  "title": "Flame",
+                  "enum": [
+                    "flame"
+                  ]
+                },
+                {
+                  "title": "Snowflake",
+                  "enum": [
+                    "snowflake"
+                  ]
+                },
+                {
+                  "title": "Fan",
+                  "enum": [
+                    "fan"
+                  ]
+                },
+                {
+                  "title": "Air",
+                  "enum": [
+                    "air"
+                  ]
+                },
+                {
+                  "title": "Blind",
+                  "enum": [
+                    "blind"
+                  ]
+                },
+                {
+                  "title": "Plug",
+                  "enum": [
+                    "plug"
+                  ]
+                },
+                {
+                  "title": "Lightning",
+                  "enum": [
+                    "energy"
+                  ]
+                },
+                {
+                  "title": "Power on",
+                  "enum": [
+                    "power"
+                  ]
+                },
+                {
+                  "title": "Power off",
+                  "enum": [
+                    "power-off"
+                  ]
+                },
+                {
+                  "title": "Battery full",
+                  "enum": [
+                    "battery-full"
+                  ]
+                },
+                {
+                  "title": "Battery half",
+                  "enum": [
+                    "battery-half"
+                  ]
+                },
+                {
+                  "title": "Battery low",
+                  "enum": [
+                    "battery-low"
+                  ]
+                },
+                {
+                  "title": "Gauge",
+                  "enum": [
+                    "gauge"
+                  ]
+                },
+                {
+                  "title": "Hourglass",
+                  "enum": [
+                    "hourglass"
+                  ]
+                },
+                {
+                  "title": "Shield",
+                  "enum": [
+                    "shield"
+                  ]
+                },
+                {
+                  "title": "Own icon",
+                  "enum": [
+                    "custom"
+                  ]
+                }
+              ]
+            },
+            "customIcon": {
+              "title": "Own icon",
+              "type": "string",
+              "description": "Name or number of an icon that is stored on the clock. Without a matching icon only the text is shown.",
+              "condition": {
+                "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].icon === 'custom';"
+              }
             },
             "sound": {
               "title": "Sound",
@@ -212,6 +790,45 @@
             "pattern": "^$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$"
           }
         }
+      },
+      "language": {
+        "title": "Language on the clock",
+        "type": "string",
+        "default": "en",
+        "description": "For words such as open and closed, and for the decimal point or comma.",
+        "oneOf": [
+          {
+            "title": "English",
+            "enum": [
+              "en"
+            ]
+          },
+          {
+            "title": "Deutsch",
+            "enum": [
+              "de"
+            ]
+          }
+        ]
+      },
+      "temperatureUnit": {
+        "title": "Temperature",
+        "type": "string",
+        "default": "celsius",
+        "oneOf": [
+          {
+            "title": "Celsius",
+            "enum": [
+              "celsius"
+            ]
+          },
+          {
+            "title": "Fahrenheit",
+            "enum": [
+              "fahrenheit"
+            ]
+          }
+        ]
       }
     }
   },
@@ -243,6 +860,40 @@
       ]
     },
     {
+      "key": "values",
+      "type": "array",
+      "title": "Values on the clock",
+      "buttonText": "Add empty row",
+      "items": [
+        "values[].title",
+        "values[].label",
+        "values[].color",
+        {
+          "key": "values[].customColor",
+          "condition": {
+            "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].color === 'custom';"
+          }
+        },
+        "values[].icon",
+        {
+          "key": "values[].customIcon",
+          "condition": {
+            "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
+          }
+        },
+        "values[].clocks",
+        {
+          "type": "fieldset",
+          "title": "Technical name",
+          "expandable": true,
+          "expanded": false,
+          "items": [
+            "values[].source"
+          ]
+        }
+      ]
+    },
+    {
       "key": "messages",
       "type": "array",
       "title": "Messages",
@@ -258,12 +909,19 @@
           }
         },
         "messages[].icon",
+        {
+          "key": "messages[].customIcon",
+          "condition": {
+            "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].icon === 'custom';"
+          }
+        },
         "messages[].sound",
         "messages[].duration",
         "messages[].important",
         "messages[].clocks"
       ]
     },
+    "language",
     {
       "type": "fieldset",
       "title": "Quiet hours",
@@ -280,8 +938,10 @@
       "expandable": true,
       "expanded": false,
       "items": [
+        "temperatureUnit",
         "name"
       ]
     }
-  ]
+  ],
+  "customUi": true
 }

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { FakeHomebridge, until } from './testing/fake-api.js';
 import { FakeClock } from './testing/fake-clock.js';
+import { FakeHome } from './testing/fake-home.js';
 
 async function setup(t: TestContext, board: 'tc001' | 'tc002' = 'tc001'): Promise<{ clock: FakeClock; home: FakeHomebridge }> {
   const clock = await FakeClock.start('a4cf12ab34cd', board);
@@ -127,7 +128,7 @@ test('sends a message and turns the switch off again', async t => {
   const { clock, home } = await setup(t);
   home.start({
     clocks: [{ name: 'Kitchen', host: clock.host }],
-    messages: [{ name: 'Door', text: 'Someone is at the door', color: '#FF0000', icon: 'bell', sound: 'chime', duration: 5 }],
+    messages: [{ name: 'Door', text: 'Someone is at the door', color: '#FF0000', icon: 'custom', customIcon: 'bell', sound: 'chime', duration: 5 }],
   });
   await connected(home);
   await home.write('Door', 'Switch', 'On', true);
@@ -315,4 +316,54 @@ test('reports a lost clock once and only after the second failure', async t => {
   await poll();
   assert.ok(home.lines.includes('info: Kitchen: reachable again.'));
   assert.equal(await home.read('Kitchen', 'Lightbulb', 'On'), false);
+});
+
+test('shows values of other plugins on the chosen clocks', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const { clock, home } = await setup(t);
+  const second = await FakeClock.start('b4cf12ab34cd', 'tc002');
+  t.after(() => second.stop());
+  home.home = new FakeHome();
+  const door = home.home.add('0E:11', 5, 'Door', 'ContactSensor', [{ type: 'ContactSensorState', value: 0 }]);
+  home.home.add('0E:11', 6, 'Bath', 'TemperatureSensor', [{ type: 'CurrentTemperature', value: 23.4, unit: 'celsius' }]);
+  home.start({
+    language: 'de',
+    clocks: [{ name: 'Kitchen', host: clock.host }, { name: 'Hall', host: second.host }],
+    values: [
+      { title: 'Door', label: 'Tür', source: '0E:11/5/8/ContactSensorState' },
+      { title: 'Bath', source: '0E:11/6/8/CurrentTemperature', clocks: 'Hall' },
+    ],
+  });
+  await connected(home);
+  await connected(home, 'Hall');
+  home.home.discover('0E:11');
+  await new Promise(resolve => setTimeout(resolve, 2_050));
+  t.mock.timers.tick(5_000);
+  const texts = (item: FakeClock): unknown[] => [...item.pages.values()].map(page => page['text']);
+  await until(() => clock.pages.size === 1 && second.pages.size === 2, 'the pages arrive');
+  assert.deepEqual(texts(clock), ['Tür zu']);
+  assert.deepEqual(texts(second), ['Tür zu', '23,4°C']);
+
+  home.home.change(door, 1);
+  t.mock.timers.tick(5_000);
+  await until(() => texts(clock)[0] === 'Tür offen', 'the change arrives');
+
+  // The clock restarts and has lost its pages. They come back with the next status update.
+  clock.pages.clear();
+  clock.uptime = 3;
+  t.mock.timers.tick(5_000);
+  assert.equal(clock.pages.size, 0);
+  t.mock.timers.tick(15_000);
+  await until(() => clock.requests.filter(item => item.path === '/api/v1/device').length === 2, 'the status is read');
+  await new Promise(resolve => setTimeout(resolve, 20));
+  t.mock.timers.tick(5_000);
+  await until(() => clock.pages.size === 1, 'the pages come back');
+  home.stop();
+  assert.equal(home.home.destroyed, true);
+});
+
+test('explains missing bridge settings', async t => {
+  const { clock, home } = await setup(t);
+  home.start({ clocks: [{ name: 'Kitchen', host: clock.host }], values: [{ title: 'Door', source: 'x/1/8/On' }] });
+  assert.ok(home.lines.some(line => line.includes('the settings of the Homebridge bridge were not found')));
 });

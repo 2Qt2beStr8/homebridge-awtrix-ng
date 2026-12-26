@@ -18,6 +18,8 @@ export interface DeviceInfo {
   uid: string;
   version: string;
   model: string;
+  /** Seconds since the start. A smaller number than before means that the clock has restarted. */
+  uptime: number;
   power: boolean;
   /** 0 to 255, as the display shows it right now. */
   brightness: number;
@@ -37,6 +39,16 @@ export interface Notification {
   durationMs?: number;
   wakeup?: boolean;
   stack?: boolean;
+}
+
+/** A page that takes its turn between the apps of the clock. */
+export interface Page {
+  text: string;
+  repeat: number;
+  /** The clock removes the page by itself after this time, unless it is sent again. */
+  lifetimeMs: number;
+  textColor?: string;
+  icon?: string;
 }
 
 const TIMEOUT_MS = 4_000;
@@ -88,6 +100,7 @@ export class ClockClient {
       version,
       // The firmware for the TC001 runs on other ESP32 boards, too, and does not say which one it is.
       model: boardType === 'tc002' ? 'Ulanzi TC002' : 'Ulanzi TC001 / ESP32',
+      uptime: finite(answer['uptimeSeconds']) ?? 0,
       power: matrixPower,
       brightness: finite(brightness) ?? 0,
       temperature: finite(answer['temperature']),
@@ -112,6 +125,10 @@ export class ClockClient {
 
   async notify(notification: Notification): Promise<void> {
     await this.send('POST', '/api/v1/notifications', notification);
+  }
+
+  async showPage(name: string, page: Page): Promise<void> {
+    await this.send('PUT', `/api/v1/apps/pushed/${name}`, page);
   }
 
   /** The version of AWTRIX 3, the predecessor with another API. Undefined if it is something else. */

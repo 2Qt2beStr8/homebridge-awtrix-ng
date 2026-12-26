@@ -5,10 +5,15 @@ import { ClockAccessory } from './clock.js';
 import { readSettings } from './config.js';
 import type { Address, ClockSettings, MessageSettings, Settings } from './config.js';
 import { MessageSwitch, toNotification } from './message.js';
+import { ClockPages } from './pages.js';
 import { isQuiet } from './quiet-hours.js';
 import { PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
+import { HomeValues, createClient, readBridgeAccess } from './values.js';
+import type { Client } from './values.js';
 
 const POLL_MS = 30_000;
+/** Changed values are collected and sent this often. A power value can change every second. */
+const PAGES_MS = 5_000;
 /** A clock that was connected is only reported as unreachable after that many failures in a row. */
 const FAILURES_UNTIL_UNREACHABLE = 2;
 
@@ -16,6 +21,9 @@ interface Clock {
   settings: ClockSettings;
   client: ClockClient;
   accessory: ClockAccessory | undefined;
+  pages: ClockPages;
+  updatingPages: boolean;
+  uptime: number;
   /** The clock has answered, so it is certain which accessory belongs to it. */
   confirmed: boolean;
   polling: boolean;
@@ -38,6 +46,8 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
   private readonly clocks: Clock[] = [];
   private readonly switches: MessageSwitch[] = [];
   private timer: NodeJS.Timeout | undefined;
+  private pagesTimer: NodeJS.Timeout | undefined;
+  private values: HomeValues | undefined;
   private stopped = false;
 
   constructor(
@@ -64,10 +74,15 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
       this.addMessages();
     }
     for (const settings of this.settings.clocks) {
+      const client = new ClockClient(settings.address, settings.login);
+      const values = this.settings.values.filter(value => !value.clocks || value.clocks.includes(settings.name));
       const clock: Clock = {
         settings,
-        client: new ClockClient(settings.address, settings.login),
+        client,
         accessory: undefined,
+        pages: new ClockPages(client, values, this.settings.format, message => this.log.warn(`${settings.name}: ${message}`)),
+        updatingPages: false,
+        uptime: 0,
         confirmed: false,
         polling: false,
         failures: 0,
@@ -80,12 +95,45 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     this.removeUnusedClocks();
     if (this.clocks.length > 0) {
       this.timer = setInterval(() => this.clocks.forEach(clock => void this.poll(clock)), POLL_MS);
+      this.startValues();
     }
+  }
+
+  private startValues(): void {
+    if (this.settings.values.length === 0) {
+      return;
+    }
+    const client = this.homeClient();
+    if (!client) {
+      this.log.warn('The values cannot be read: the settings of the Homebridge bridge were not found.');
+      return;
+    }
+    const values = new HomeValues(client, new Map(this.settings.values.map(value => [value.source, value.title])), this.log);
+    this.values = values;
+    values.start();
+    this.pagesTimer = setInterval(() => this.clocks.forEach(clock => void this.updatePages(clock, values)), PAGES_MS);
+  }
+
+  /** The connection to the bridges of this Homebridge. */
+  protected homeClient(): Client | undefined {
+    const access = readBridgeAccess(this.api.user.configPath());
+    return access && createClient(access, this.log);
+  }
+
+  private async updatePages(clock: Clock, values: HomeValues): Promise<void> {
+    if (!clock.confirmed || clock.failures > 0 || clock.updatingPages) {
+      return;
+    }
+    clock.updatingPages = true;
+    await clock.pages.update(source => values.get(source));
+    clock.updatingPages = false;
   }
 
   private stop(): void {
     this.stopped = true;
     clearInterval(this.timer);
+    clearInterval(this.pagesTimer);
+    this.values?.stop();
     this.switches.forEach(item => item.stop());
   }
 
@@ -153,6 +201,10 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
       return;
     }
     clock.accessory?.update(info, mark);
+    if (info.uptime < clock.uptime) {
+      clock.pages.reset();
+    }
+    clock.uptime = info.uptime;
     if (first) {
       this.log.info(`${name}: connected (${info.model}, AWTRIX NG ${info.version}).`);
       this.removeUnusedClocks();

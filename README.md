@@ -5,12 +5,17 @@
 <br>
 
 <p align="center">
-  <strong>Bring your Ulanzi pixel clock into Apple Home.</strong><br>
-  Switch the display, set the brightness, and let your automations show messages on the clock.
+  <img src="logo.png" alt="Logo: a pixel clock with a speech bubble above it" width="128">
+</p>
+
+<p align="center">
+  <strong>Bring your Ulanzi pixel clock into Apple Home, and your home onto the clock.</strong><br>
+  Switch the display, show messages from your automations, and see values of all your Homebridge plugins on the clock.
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img alt="npm version" src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-awtrix-ng?label=npm"></a>
+  <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img alt="npm downloads" src="https://img.shields.io/npm/dm/@2qt2bestr8/homebridge-awtrix-ng"></a>
   <a href="https://github.com/2Qt2beStr8/homebridge-awtrix-ng/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/2Qt2beStr8/homebridge-awtrix-ng/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Node.js 22, 24 and 26" src="https://img.shields.io/badge/Node.js-22%20%7C%2024%20%7C%2026-339933">
   <img alt="Homebridge 1.8 and 2.x" src="https://img.shields.io/badge/Homebridge-1.8%20%7C%202.x-0E94D2">
@@ -21,21 +26,66 @@
 > The clock needs the firmware [AWTRIX NG](https://github.com/Blueforcer/awtrix-ng). The original Ulanzi firmware and AWTRIX 3 are not supported.
 
 > [!NOTE]
-> This is a beta. See [Testing status](#testing-status).
+> This is a beta. See [Testing status](#testing-status) for what has been tested on real clocks.
 
-## What you get
+## At a glance
 
-| In the Home app | TC001 | TC002 |
+| | TC001 | TC002 |
 | --- | :---: | :---: |
-| Display on and off, as a light | Yes | Yes |
+| Display on and off, as a light in the Home app | Yes | Yes |
 | Brightness (optional) | Yes | Yes |
-| Messages, one switch each | Yes | Yes |
-| Temperature and humidity (optional) | Yes | No sensor |
-| Light level (optional) | Yes | No sensor |
+| Messages from your automations | Yes | Yes |
+| Values of all your Homebridge plugins on the clock (optional) | Yes | Yes |
+| Temperature and humidity in the Home app (optional) | Yes | No sensor |
+| Light level in the Home app (optional) | Yes | No sensor |
 
-The plugin talks to the clock directly in your network. It needs no cloud and no MQTT.
+- **No cloud, no MQTT, no account:** the plugin talks to the clock directly in your network.
+- **Fitting icons included:** a thermometer, an open or closed door, a battery. Nothing has to be installed on the clock.
+- **Careful:** the plugin does not touch your apps, scripts and settings on the clock. It only adds the pages that you choose.
+- **Dark at night:** messages do not light up a display that is off, unless you mark them as important.
 
-By itself the plugin only reads. It changes something on the clock only when you or an automation use it in the Home app. Your apps and scripts on the clock stay as they are.
+## Coming soon
+
+These ideas are planned. There is no date, and plans can change.
+
+| Idea | What you get |
+| --- | --- |
+| **Matter values** | Values that a plugin only offers over Matter, for example the power of an outlet. |
+| **Pages only when they matter** | Show a value only if something is up: the door is open, the fridge is too warm. |
+| **Messages that stay** | A message that stays on the clock as long as its switch is on. |
+
+**What do you miss?** [Tell us your wish](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml). The form takes a minute, and you are welcome to write in English or German. If your wish is [already there](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement), give it a 👍 so we can see what matters most.
+
+## In 3 steps
+
+| Step | What you do |
+| :---: | --- |
+| **1** | Give the clock a fixed IP address in your router. |
+| **2** | Install `@2qt2bestr8/homebridge-awtrix-ng` in Homebridge. |
+| **3** | Enter a name and the IP address of the clock, save and restart Homebridge. |
+
+## How it works
+
+<p align="center">
+  <img src="docs/how-it-works.svg" alt="The plugin runs in Homebridge, talks to the clock in your network and shows it in the Home app. Optionally it reads values of your other plugins." width="640">
+</p>
+
+## Contents
+
+- [Coming soon](#coming-soon)
+- [Requirements](#requirements)
+- [Setup](#setup)
+- [Messages](#messages)
+- [Values on the clock](#values-on-the-clock)
+- [Icons](#icons)
+- [Configuration](#configuration)
+- [Good to know](#good-to-know)
+- [Security](#security)
+- [Troubleshooting](#troubleshooting)
+- [Known limitations](#known-limitations)
+- [Testing status](#testing-status)
+- [Project roadmap](ROADMAP.md)
+- [Disclaimer and license](#disclaimer-and-license)
 
 ## Requirements
 
@@ -43,16 +93,18 @@ By itself the plugin only reads. It changes something on the clock only when you
 | --- | --- |
 | Clock | Ulanzi TC001 or TC002 with AWTRIX NG |
 | Homebridge | 1.8.x or 2.x |
-| Node.js | 22, 24 or 26 |
+| Node.js | 22 (22.12 or later), 24 or 26 |
 
 Other clocks with AWTRIX NG should work as well, but have not been tested.
 
 ## Setup
 
 1. Give the clock a fixed IP address in your router.
-2. Search for `@2qt2bestr8/homebridge-awtrix-ng` in the Homebridge UI and install it.
-3. Open the plugin settings, add your clock with a name and its IP address, and save.
+2. In the Homebridge UI, go to **Plugins**, search for `@2qt2bestr8/homebridge-awtrix-ng` and install it.
+3. Open the plugin settings. Under **Clocks**, enter a name and the IP address, and save.
 4. Restart Homebridge. The log says `connected` with the model and the firmware version, and the clock appears in the Home app.
+
+It is a good idea to run the plugin as a [child bridge](https://github.com/homebridge/homebridge/wiki/Child-Bridges). A restart then only affects this plugin.
 
 ## Messages
 
@@ -63,7 +115,7 @@ Every message is a switch in the Home app. When it is turned on, the clock shows
 | Name | Name of the switch. A new name creates a new switch. |
 | Text | What the clock shows. A long text runs through once. |
 | Text color | A color from the list or your own, such as `#FF8800`. |
-| Icon | Name or number of an icon that is [stored on the clock](https://github.com/Blueforcer/awtrix-ng/blob/main/docs/guides/icons.md). |
+| Icon | An icon from the list or your own, see [Icons](#icons). |
 | Sound | Name of a sound that is stored on the clock. |
 | Duration | Seconds. Empty: until the text has run through once. |
 | Important | See below. |
@@ -73,13 +125,27 @@ Every message is a switch in the Home app. When it is turned on, the clock shows
 
 The quiet hours use the time of the Homebridge computer. In Docker, check that the time zone (`TZ`) is set.
 
-## Good to know
+## Values on the clock
 
-- **Auto-brightness of the TC001:** if you change the brightness in the Home app, the plugin has to turn auto-brightness off, because the clock would ignore the value. To keep auto-brightness, turn off "Brightness slider" in the plugin settings.
-- **"Turn off all lights"** also turns off the display, because it is a light in the Home app.
-- **Temperature:** the sensor sits next to the LEDs. If the value is wrong, set the temperature offset in the web interface of the clock (System > Brightness & sensors).
-- **Light level:** the clock measures percent, HomeKit only knows lux. 45 percent appear as 45 lux.
-- **Updates:** the plugin reads the state every 30 seconds. A change on the clock itself can take that long to appear.
+The clock can show values of **all** your Homebridge plugins as pages between its own apps: the temperature of a room, whether a door is open, how full a battery is. You do not have to know anything about the other plugins.
+
+1. This feature reads the values the same way as the **Accessories** page of the Homebridge UI. If that page shows your devices, you are ready. If not, turn on **Enable UI Accessory Control** under **Settings > Startup & Environment** and restart Homebridge. Please read [Security](#security) first. Everything else in this plugin works without it.
+2. Open the plugin settings and tap **Find devices** at the top.
+3. Tap **Add** next to the value. Below, under **Values on the clock**, you can change the text in front of it, the color and the icon.
+4. Save and restart Homebridge. The page usually appears within a minute.
+
+A changed value arrives within about five seconds. If a value is no longer known, for example because its bridge has stopped, the page disappears after five minutes instead of showing an old value. The same happens when you remove a value from the settings.
+
+## Icons
+
+<p align="center">
+  <img src="docs/icons.png" alt="Overview of the icons that come with the plugin" width="640">
+</p>
+
+- **Automatic:** for values, the plugin chooses the icon itself. It also changes with the value, for example when a door opens or a battery runs low.
+- **From the list:** choose one of the icons above for a message or a value. They are sent along with the text, so nothing has to be installed on the clock.
+- **Own icon:** enter the name or number of an icon that is [stored on the clock](https://github.com/Blueforcer/awtrix-ng/blob/main/docs/guides/icons.md).
+- **No icon:** more room for the text.
 
 ## Configuration
 
@@ -95,13 +161,14 @@ The settings page writes this for you. Example for `config.json`:
   ],
   "messages": [
     { "name": "Front door", "text": "Someone is at the door", "color": "#FF8800", "icon": "bell" },
-    { "name": "Water leak", "text": "Water!", "color": "#FF0000", "important": true, "clocks": "Desk clock" }
+    { "name": "Water leak", "text": "Water!", "color": "#FF0000", "icon": "warning", "important": true, "clocks": "Desk clock" }
   ],
+  "language": "en",
   "quietHours": { "start": "22:00", "end": "07:00" }
 }
 ```
 
-| Clock setting | Default | Meaning |
+| Setting of a clock | Default | Meaning |
 | --- | --- | --- |
 | `name` | | Name in the Home app |
 | `host` | | IP address, with a port if it is not 80 |
@@ -110,6 +177,29 @@ The settings page writes this for you. Example for `config.json`:
 | `lightLevel` | `false` | Light level |
 | `username`, `password` | | Only if a login is set on the clock |
 
+| General setting | Default | Meaning |
+| --- | --- | --- |
+| `language` | `en` | Words and decimal separator on the clock: `en` or `de` |
+| `temperatureUnit` | `celsius` | `celsius` or `fahrenheit`, for values on the clock |
+| `quietHours` | | Only important messages are shown in this time |
+
+Values are added with **Find devices**, because each one has a technical name.
+
+## Good to know
+
+- **Auto-brightness of the TC001:** if you change the brightness in the Home app, the plugin has to turn auto-brightness off, because the clock would ignore the value. To keep auto-brightness, turn off **Brightness slider** in the plugin settings.
+- **"Turn off all lights"** also turns off the display, because it is a light in the Home app.
+- **Temperature:** the sensor sits next to the LEDs. If the value is wrong, set the temperature offset in the web interface of the clock (System > Brightness & sensors).
+- **Light level:** the clock measures percent, HomeKit only knows lux. 45 percent appear as 45 lux.
+- **Changes on the clock itself** can take 30 seconds to appear in the Home app.
+- **New IP address:** a clock keeps its rooms and automations. Just enter the new address.
+
+## Security
+
+- The plugin only talks to your clocks and to your own Homebridge. It sends nothing to the internet and collects no data.
+- **Values on the clock** need the setting **Enable UI Accessory Control**, also called insecure mode. With it, anyone in your network who knows the PIN of your Homebridge can control its devices. In most home networks this is fine, but do not use it if strangers are in your network. All other features work without it.
+- The login of a clock is stored in the `config.json` of Homebridge. Do not share your backups.
+
 ## Troubleshooting
 
 | Log | What to do |
@@ -117,20 +207,38 @@ The settings page writes this for you. Example for `config.json`:
 | `no answer` | Check the IP address, and that Homebridge and the clock are in the same network. |
 | `this clock runs AWTRIX 3` | Install AWTRIX NG on the clock. |
 | `it asks for a user name and password` | Enter the login of the clock in the plugin settings. |
-| `the display is off` | The message was left out on purpose. Turn on "Important" if it should be shown anyway. |
+| `the display is off` | The message was left out on purpose. Turn on **Important** if it should be shown anyway. |
+| `No values can be read from Homebridge` | Turn on **Enable UI Accessory Control**, see [Values on the clock](#values-on-the-clock). In Docker, use the `host` network mode. |
+| `was not found in Homebridge` | The device is gone or was set up again. Remove the value and add it again. |
 
 "No Response" in the Home app means that the clock did not answer twice in a row. It recovers by itself.
+
+Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=bug-report.yml) or tell us about a [value that is missing or wrong](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=value-problem.yml).
+
+## Known limitations
+
+- Devices that are connected to Apple Home directly, not through Homebridge, cannot be read. You can still use them in automations that send a message.
+- Values that a plugin only offers over Matter are not available yet.
+- A few plugins use value types of their own that are not generally known. They do not appear in the list.
+- Own icons and sounds must be stored on the clock. The plugin does not upload them.
 
 ## Testing status
 
 | | Status |
 | --- | --- |
-| Automatic tests with simulated clocks | Yes, on Node.js 22, 24 and 26 |
-| Real TC001 (AWTRIX NG 1.3.0) | Connection, display and messages |
-| Real TC002 (AWTRIX NG 1.3.0) | Connection, display and messages |
+| Automatic tests with simulated clocks, on Node.js 22, 24 and 26 | Yes |
+| Values of another plugin, with Homebridge 2.6.0 and a simulated clock | Yes |
+| Real TC001 (AWTRIX NG 1.3.0) | Connection, display and messages, also with the display off |
+| Real TC002 (AWTRIX NG 1.3.0) | Connection, display and messages, also with the display off |
 
-Not yet confirmed on a real clock: icons, sounds, quiet hours, important messages, the login and the light level.
+Not yet confirmed on a real clock: values of other plugins, icons, sounds, quiet hours, important messages, the login and the light level. [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
 
 ## Disclaimer and license
 
-This is an independent project. It is not affiliated with or endorsed by Ulanzi, AWTRIX, Homebridge or Apple. Released under the [MIT license](./LICENSE).
+- This is an independent hobby project. It is **not an official product of Ulanzi, AWTRIX, Apple or Homebridge**. None of them is involved in it, endorses it or is responsible for it.
+- Ulanzi, AWTRIX, AWTRIX NG, Apple, Apple Home, HomeKit, Matter, Homebridge and all other product and company names belong to their respective owners. They are only used to describe what the plugin works with.
+- The plugin contains no code, fonts, icons or logos of Ulanzi or AWTRIX NG. Its logo and icons were drawn for this project.
+- The firmware AWTRIX NG is not part of this plugin. It has its own [license](https://github.com/Blueforcer/awtrix-ng/blob/main/LICENSE.md), and you install it at your own risk.
+- The software is provided "as is", without warranty of any kind, and you use it at your own risk. See the [license](./LICENSE).
+
+**License:** [MIT](./LICENSE). Release history: [CHANGELOG](./CHANGELOG.md).

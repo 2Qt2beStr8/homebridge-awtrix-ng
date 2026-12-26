@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ClockError } from './client.js';
+import type { Page } from './client.js';
+import type { ValueSettings } from './config.js';
+import type { Reading } from './format.js';
+import { iconImage } from './icons.js';
+import { ClockPages, LIFETIME_MS, REPEAT_MS } from './pages.js';
+
+const format = { language: 'en', fahrenheit: false } as const;
+const value = (page: string, extra: Partial<ValueSettings> = {}): ValueSettings => ({
+  page, title: page, source: page, label: undefined, color: undefined, icon: undefined, clocks: undefined, ...extra,
+});
+const temperature = (number: number): Reading => ({ type: 'CurrentTemperature', service: 'TemperatureSensor', value: number, unit: 'celsius' });
+
+function setup(values: ValueSettings[]) {
+  const shown: [string, Page][] = [];
+  const warnings: string[] = [];
+  const state: { error: Error | undefined } = { error: undefined };
+  const client = {
+    showPage: async (name: string, page: Page): Promise<void> => {
+      if (state.error) {
+        throw state.error;
+      }
+      shown.push([name, page]);
+    },
+  };
+  return { shown, warnings, state, pages: new ClockPages(client, values, format, message => warnings.push(message)) };
+}
+
+test('sends a page when the value changes, and again before the clock removes it', async () => {
+  const { shown, pages } = setup([value('kitchen', { label: 'Kitchen', color: '#00AAFF', icon: { kind: 'stored', name: 'thermometer' } })]);
+  await pages.update(() => temperature(21.5), 0);
+  await pages.update(() => temperature(21.5), 5_000);
+  await pages.update(() => temperature(21.52), 10_000);
+  assert.deepEqual(shown, [['kitchen', { text: 'Kitchen 21.5°C', repeat: 1, lifetimeMs: LIFETIME_MS, textColor: '#00AAFF', icon: 'thermometer' }]]);
+  await pages.update(() => temperature(22), 15_000);
+  assert.equal(shown.length, 2);
+  await pages.update(() => temperature(22), 15_000 + REPEAT_MS);
+  assert.equal(shown.length, 3);
+  assert.ok(REPEAT_MS * 2 < LIFETIME_MS, 'one lost request must not remove the page');
+});
+
+test('does not send a value that is not known', async () => {
+  const { shown, pages } = setup([value('a'), value('b')]);
+  await pages.update(source => source === 'b' ? temperature(1) : undefined, 0);
+  assert.deepEqual(shown.map(([name]) => name), ['b']);
+});
+
+test('tries again after a failure, and reports a refused page once', async () => {
+  const { shown, warnings, state, pages } = setup([value('a'), value('b')]);
+  state.error = new ClockError('offline', 'no answer');
+  await pages.update(() => temperature(1), 0);
+  assert.deepEqual(warnings, []);
+  state.error = new ClockError('refused', 'storage full');
+  await pages.update(() => temperature(1), 5_000);
+  await pages.update(() => temperature(1), 10_000);
+  assert.deepEqual(warnings, ['Value "a" cannot be shown: storage full.', 'Value "b" cannot be shown: storage full.']);
+  state.error = undefined;
+  await pages.update(() => temperature(1), 15_000);
+  assert.equal(shown.length, 2);
+});
+
+test('sends the icon that fits, and a new one when only the icon changes', async () => {
+  const { shown, pages } = setup([value('auto', { icon: { kind: 'auto' } }), value('bell', { icon: { kind: 'builtin', name: 'bell' } }), value('none')]);
+  await pages.update(() => ({ type: 'ContactSensorState', service: 'ContactSensor', value: 0 }), 0);
+  assert.deepEqual(shown.map(([, page]) => page.icon), [iconImage('door-closed'), iconImage('bell'), undefined]);
+  await pages.update(() => ({ type: 'BatteryLevel', service: 'Battery', value: 20.4, unit: 'percentage' }), 5_000);
+  await pages.update(() => ({ type: 'BatteryLevel', service: 'Battery', value: 20, unit: 'percentage' }), 10_000);
+  assert.deepEqual(shown.slice(3).map(([name, page]) => [name, page.text, page.icon === iconImage('battery-low')]), [
+    ['auto', '20%', false], ['bell', '20%', false], ['none', '20%', false], ['auto', '20%', true],
+  ]);
+});

@@ -4,6 +4,8 @@ import type { AddressInfo } from 'node:net';
 
 const NOTIFICATION_KEYS = new Set(['text', 'repeat', 'textColor', 'icon', 'sound', 'durationMs', 'wakeup', 'stack']);
 
+const PAGE_KEYS = new Set(['text', 'repeat', 'textColor', 'icon', 'lifetimeMs']);
+
 export interface FakeRequest {
   method: string;
   path: string;
@@ -14,8 +16,10 @@ export interface FakeRequest {
 export class FakeClock {
   readonly requests: FakeRequest[] = [];
   readonly notifications: Record<string, unknown>[] = [];
+  readonly pages = new Map<string, Record<string, unknown>>();
   power = true;
   brightness = 120;
+  uptime = 100;
   autoBrightness = false;
   /** Answers like AWTRIX 3 instead of AWTRIX NG. */
   legacy = false;
@@ -81,12 +85,25 @@ export class FakeClock {
       return refused(415, 'unsupportedMediaType', 'wrong content type');
     }
     const data = (body ?? {}) as Record<string, unknown>;
+    const page = /^\/api\/v1\/apps\/pushed\/(.*)$/.exec(path)?.[1];
+    if (method === 'PUT' && page !== undefined) {
+      const unknown = Object.keys(data).find(key => !PAGE_KEYS.has(key));
+      if (!/^[A-Za-z0-9_-]{1,32}$/.test(page)) {
+        return refused(400, 'invalidName', 'invalid name', 'name');
+      }
+      if (unknown) {
+        return refused(422, 'validationFailed', 'unknown field', unknown);
+      }
+      this.pages.set(page, data);
+      return [200, { ok: true }];
+    }
     switch (`${method} ${path}`) {
       case 'GET /api/v1/device':
         return [200, {
           version: '1.3.0',
           uid: this.uid,
           boardType: this.board === 'tc002' ? 'tc002' : 'awtrixng',
+          uptimeSeconds: this.uptime,
           brightness: this.brightness,
           matrixPower: this.power,
           ...(this.board === 'tc001' && { temperature: 21.5, humidity: 42, lightLevel: 29.3 }),
