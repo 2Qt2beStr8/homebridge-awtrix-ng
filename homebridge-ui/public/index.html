@@ -45,18 +45,33 @@
     status.style.fontWeight = isError ? '600' : '';
   };
 
-  /** The settings as they are right now, with everything that was typed into the form. */
+  const rowsOf = (block, kind) => Array.isArray(block[kind]) ? block[kind] : [];
+
+  /**
+   * The settings as they are right now, with everything that was typed into the form. The own block is always the first one.
+   * Homebridge only hands out blocks of this plugin, but the form removes "platform" from them, so it must not be searched for.
+   * Versions up to 1.0.0 did that and could add a second block. Its values are moved to the first one.
+   */
   const readBlocks = async () => {
     const blocks = await homebridge.getPluginConfig();
-    if (!blocks.some(block => block.platform === PLATFORM)) {
-      blocks.push({ platform: PLATFORM, name: 'AWTRIX NG' });
+    const own = blocks.find(block => rowsOf(block, 'clocks').length > 0) ?? blocks[0] ?? { name: 'AWTRIX NG' };
+    own.platform = PLATFORM;
+    const others = [];
+    for (const block of blocks.filter(item => item !== own)) {
+      if (rowsOf(block, 'clocks').length > 0) {
+        others.push(block);
+        continue;
+      }
+      for (const [kind, key] of [['values', 'source'], ['messages', 'name']]) {
+        const missing = rowsOf(block, kind).filter(entry => entry?.[key] && !rowsOf(own, kind).some(item => item?.[key] === entry[key]));
+        if (missing.length > 0) {
+          own[kind] = [...rowsOf(own, kind), ...missing];
+        }
+      }
     }
-    return blocks;
+    return [own, ...others];
   };
-  const chosenIn = blocks => {
-    const block = blocks.find(item => item.platform === PLATFORM);
-    return Array.isArray(block.values) ? block.values : [];
-  };
+  const chosenIn = blocks => rowsOf(blocks[0], 'values');
 
   const asText = value => typeof value === 'string' ? value.trim() : '';
   /** Compares names the way the plugin does, see homeName in config.ts. */
@@ -64,7 +79,6 @@
     .replace(/[^\p{L}\p{N}\p{Zs}’'&!._:;()/,-]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-  const rowsOf = (block, kind) => Array.isArray(block[kind]) ? block[kind] : [];
   const clockNames = block => [...new Set(rowsOf(block, 'clocks').map(clock => plain(asText(clock?.name))).filter(Boolean))];
   /** An empty list means all clocks. */
   const clocksOf = entry => asText(entry.clocks).split(',').map(plain).filter(Boolean);
@@ -72,7 +86,7 @@
   const chooseClock = async (kind, index, name) => {
     try {
       const blocks = await readBlocks();
-      const block = blocks.find(item => item.platform === PLATFORM);
+      const block = blocks[0];
       const entry = rowsOf(block, kind)[index];
       if (entry) {
         const names = clockNames(block);
@@ -92,7 +106,7 @@
 
   /** With a single clock there is nothing to choose. */
   const renderClocks = async () => {
-    const block = (await readBlocks()).find(item => item.platform === PLATFORM);
+    const [block] = await readBlocks();
     const names = clockNames(block);
     const rows = [];
     for (const kind of ['values', 'messages']) {
@@ -146,7 +160,7 @@
       const blocks = await readBlocks();
       const chosen = chosenIn(blocks);
       const remove = chosen.some(value => value?.source === item.source);
-      const block = blocks.find(entry => entry.platform === PLATFORM);
+      const block = blocks[0];
       block.values = remove
         ? chosen.filter(value => value?.source !== item.source)
         // The form can add empty rows. They are dropped here.
@@ -209,7 +223,7 @@
     loadButton.disabled = true;
     setStatus('Searching. This takes up to 15 seconds…');
     try {
-      const block = (await readBlocks()).find(item => item.platform === PLATFORM);
+      const [block] = await readBlocks();
       values = await homebridge.request('/values', { language: block.language, temperatureUnit: block.temperatureUnit });
       box.hidden = false;
       setStatus(`${values.length} values found.`);

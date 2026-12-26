@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.0.1
+
+Fixes the settings page. Tested in the real Homebridge UI.
+
+- Fixed: the list "Choose the clocks" disappeared after a tap, and the choice was not saved.
+- Fixed: "Add" could create a second entry of the plugin in the Homebridge settings. If there is one, open the plugin settings and tap Save. Its values are then moved to the first entry.
+
 ## 1.0.0
 
 First stable version. Display and messages have been tested on a real TC001 and TC002, and a value of another plugin has been shown on a real clock. The README lists what has not been confirmed on a real clock yet.
