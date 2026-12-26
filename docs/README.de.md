@@ -93,7 +93,7 @@ Die Uhr kann Werte **aller** deiner Homebridge-Plugins als Seiten zwischen ihren
 
 1. Das Plugin liest die Werte auf demselben Weg wie die Seite **Geräte** der Homebridge-Oberfläche. Siehst du dort deine Geräte, ist alles bereit. Wenn nicht, schalte in den Homebridge-Einstellungen unter **Start & Umgebung** die **Gerätesteuerung über UI** ein und starte Homebridge neu. Lies bitte vorher den Abschnitt [Sicherheit](#sicherheit). Alles andere im Plugin funktioniert auch ohne diese Einstellung.
 2. Öffne die Einstellungen des Plugins und tippe ganz oben auf **Find devices**.
-3. Tippe neben dem gewünschten Wert auf **Add**. Weiter unten, unter **Values on the clock**, kannst du den Text davor, die Farbe und das Icon ändern.
+3. Tippe neben dem gewünschten Wert auf **Add**. Weiter unten, unter **Values on the clock**, kannst du den Namen davor, die Farbe und das Icon ändern. Schaltest du **Show the name in front of the value** aus, zeigt die Uhr nur Icon und Wert.
 4. Speichere und starte Homebridge neu. Die Seite erscheint normalerweise innerhalb einer Minute.
 
 Ein geänderter Wert ist nach etwa fünf Sekunden auf der Uhr. Ist ein Wert nicht mehr bekannt, zum Beispiel weil seine Bridge gestoppt wurde, verschwindet die Seite nach fünf Minuten, statt einen alten Wert zu zeigen. Dasselbe passiert, wenn du einen Wert aus den Einstellungen entfernst.

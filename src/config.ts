@@ -48,7 +48,7 @@ export interface ValueSettings {
   title: string;
   /** Which value it is, see values.ts. */
   source: string;
-  /** Text in front of the value. */
+  /** Text in front of the value. Undefined shows only the value. */
   label: string | undefined;
   color: string | undefined;
   icon: IconChoice;
@@ -252,7 +252,7 @@ export function readSettings(config: PlatformConfig): Settings {
       page,
       title,
       source,
-      label: text(entry['label']),
+      label: entry['showLabel'] === false ? undefined : text(entry['label']),
       color: readColor(entry, label),
       icon: entry['icon'] === undefined ? { kind: 'auto' } : readIcon(entry),
       clocks: readClocks(entry, label),

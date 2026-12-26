@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- New: for every value, you can choose whether the clock shows the name in front of it or only the icon and the value.
+
 ## 1.0.0-beta.2
 
 Beta. Display and messages have been tested on a real TC001 and TC002. Values and icons have been tested with a real Homebridge, but not yet on a real clock.

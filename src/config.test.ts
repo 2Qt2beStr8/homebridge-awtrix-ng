@@ -153,3 +153,11 @@ test('the settings page offers what the plugin reads', () => {
     assert.equal(schema.schema.properties[kind].items.properties.icon.default, others[0]);
   }
 });
+
+test('shows the name in front of a value unless it is turned off', () => {
+  const entry = { title: 'Kitchen: Temperature', label: 'Kitchen', source: 'A/1/8/CurrentTemperature' };
+  const label = (extra: object) => readSettings({ platform: 'AwtrixNG', values: [{ ...entry, ...extra }] }).values[0]?.label;
+  assert.equal(label({}), 'Kitchen');
+  assert.equal(label({ showLabel: true }), 'Kitchen');
+  assert.equal(label({ showLabel: false }), undefined);
+});

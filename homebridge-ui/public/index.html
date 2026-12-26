@@ -57,11 +57,11 @@
       block.values = remove
         ? chosen.filter(value => value?.source !== item.source)
         // The form can add empty rows. They are dropped here.
-        : [...chosen.filter(value => value?.source), { title: `${item.device}: ${item.value}`, label: item.device, color: 'default', icon: 'auto', source: item.source }];
+        : [...chosen.filter(value => value?.source), { title: `${item.device}: ${item.value}`, showLabel: true, label: item.device, color: 'default', icon: 'auto', source: item.source }];
       await homebridge.updatePluginConfig(blocks);
       setStatus(remove
         ? `Removed: ${item.device}, ${item.value}. Tap Save at the bottom.`
-        : `Added: ${item.device}, ${item.value}. You can change its text, color and icon below. Then tap Save at the bottom.`);
+        : `Added: ${item.device}, ${item.value}. You can change its name, color and icon below, or show only the value. Then tap Save at the bottom.`);
       await render();
     } catch (error) {
       setStatus(error?.message || 'The settings could not be changed.', true);

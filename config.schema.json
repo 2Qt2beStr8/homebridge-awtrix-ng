@@ -75,11 +75,20 @@
               "readonly": true,
               "description": "Added with the list at the top of this page."
             },
+            "showLabel": {
+              "title": "Show the name in front of the value",
+              "type": "boolean",
+              "default": true,
+              "description": "Turn off to show only the icon and the value, for example 21.5°C instead of Kitchen 21.5°C."
+            },
             "label": {
-              "title": "Text in front of the value",
+              "title": "Name on the clock",
               "type": "string",
               "placeholder": "Kitchen",
-              "description": "Leave empty to show only the value. A short text does not have to scroll."
+              "description": "A short name does not have to scroll.",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].showLabel !== false;"
+              }
             },
             "color": {
               "title": "Text color",
@@ -866,7 +875,13 @@
       "buttonText": "Add empty row",
       "items": [
         "values[].title",
-        "values[].label",
+        "values[].showLabel",
+        {
+          "key": "values[].label",
+          "condition": {
+            "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].showLabel !== false;"
+          }
+        },
         "values[].color",
         {
           "key": "values[].customColor",
