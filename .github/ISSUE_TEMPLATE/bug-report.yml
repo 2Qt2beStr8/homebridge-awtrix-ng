@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please fill in all fields so it can be reproduced.
+
+        **Please remove personal data before you post anything:** passwords and IP addresses.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: Describe what you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: clock
+    attributes:
+      label: Clock
+      options: [Ulanzi TC001, Ulanzi TC002, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Lines of the plugin from the Homebridge log.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      placeholder: Plugin 1.0.0, AWTRIX NG 1.3.0, Homebridge 2.5.1, Node.js 24
+    validations:
+      required: true

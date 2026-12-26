@@ -1,0 +1,38 @@
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - run: npm install --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000
+      - run: npm run lint
+      - run: npm test
+      # Trusted publishing only works once the package exists on npm. The very first release
+      # therefore needs the secret NPM_TOKEN (a stage-only token). After that, set up the trusted
+      # publisher on npmjs.com and delete the secret and the token.
+      - name: Stage package for approval
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "The release tag $GITHUB_REF_NAME does not match version $VERSION in package.json."
+            exit 1
+          fi
+          case "$VERSION" in
+            *-*) TAG=beta ;;
+            *) TAG=latest ;;
+          esac
+          npm stage publish --ignore-scripts --tag "$TAG"

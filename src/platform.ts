@@ -1,0 +1,261 @@
+import type { API, DynamicPlatformPlugin, Logging, PlatformAccessory, PlatformConfig } from 'homebridge';
+import { ClockClient, ClockError } from './client.js';
+import type { DeviceInfo } from './client.js';
+import { ClockAccessory } from './clock.js';
+import { readSettings } from './config.js';
+import type { Address, ClockSettings, MessageSettings, Settings } from './config.js';
+import { MessageSwitch, toNotification } from './message.js';
+import { isQuiet } from './quiet-hours.js';
+import { PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
+
+const POLL_MS = 30_000;
+/** A clock that was connected is only reported as unreachable after that many failures in a row. */
+const FAILURES_UNTIL_UNREACHABLE = 2;
+
+interface Clock {
+  settings: ClockSettings;
+  client: ClockClient;
+  accessory: ClockAccessory | undefined;
+  /** The clock has answered, so it is certain which accessory belongs to it. */
+  confirmed: boolean;
+  polling: boolean;
+  failures: number;
+  /** The problem that is already in the log. */
+  reported: string | undefined;
+}
+
+function addressText(address: Address): string {
+  return address.port === 80 ? address.host : `${address.host}:${address.port}`;
+}
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export class AwtrixPlatform implements DynamicPlatformPlugin {
+  private readonly cached = new Map<string, PlatformAccessory>();
+  private readonly settings: Settings;
+  private readonly clocks: Clock[] = [];
+  private readonly switches: MessageSwitch[] = [];
+  private timer: NodeJS.Timeout | undefined;
+  private stopped = false;
+
+  constructor(
+    private readonly log: Logging,
+    config: PlatformConfig,
+    private readonly api: API,
+  ) {
+    this.settings = readSettings(config);
+    api.on('didFinishLaunching', () => this.start());
+    api.on('shutdown', () => this.stop());
+  }
+
+  configureAccessory(accessory: PlatformAccessory): void {
+    this.cached.set(accessory.UUID, accessory);
+  }
+
+  private start(): void {
+    for (const problem of this.settings.problems) {
+      this.log.warn(problem);
+    }
+    if (this.settings.clocks.length === 0) {
+      this.log.warn('No clock is set up. Enter the name and IP address of your clock in the plugin settings.');
+    } else {
+      this.addMessages();
+    }
+    for (const settings of this.settings.clocks) {
+      const clock: Clock = {
+        settings,
+        client: new ClockClient(settings.address, settings.login),
+        accessory: undefined,
+        confirmed: false,
+        polling: false,
+        failures: 0,
+        reported: undefined,
+      };
+      this.clocks.push(clock);
+      this.attachByAddress(clock);
+      void this.poll(clock);
+    }
+    this.removeUnusedClocks();
+    if (this.clocks.length > 0) {
+      this.timer = setInterval(() => this.clocks.forEach(clock => void this.poll(clock)), POLL_MS);
+    }
+  }
+
+  private stop(): void {
+    this.stopped = true;
+    clearInterval(this.timer);
+    this.switches.forEach(item => item.stop());
+  }
+
+  private addMessages(): void {
+    const used = new Set<string>();
+    for (const message of this.settings.messages) {
+      const accessory = this.accessoryFor(`message:${message.name}`, message.name, this.api.hap.Categories.SWITCH, { kind: 'message' });
+      used.add(accessory.UUID);
+      this.switches.push(new MessageSwitch(this.api, accessory, message, item => this.sendMessage(item)));
+    }
+    if (this.settings.messagesComplete) {
+      this.remove(accessory => accessory.context['kind'] === 'message' && !used.has(accessory.UUID));
+    }
+  }
+
+  private async sendMessage(message: MessageSettings): Promise<void> {
+    if (!message.important && isQuiet(this.settings.quietHours, new Date())) {
+      this.log.info(`Message "${message.name}" is not shown: quiet hours.`);
+      return;
+    }
+    const targets = this.clocks.filter(({ settings }) => !message.clocks || message.clocks.includes(settings.name));
+    if (targets.length === 0) {
+      this.log.warn(`Message "${message.name}" is not shown: none of its clocks is set up.`);
+      return;
+    }
+    await Promise.all(targets.map(async ({ settings, client }) => {
+      try {
+        // On a dark display, a message would wait and block all others until the display is turned on.
+        if (!message.important && !await client.power()) {
+          this.log.info(`Message "${message.name}" is not shown on ${settings.name}: the display is off.`);
+          return;
+        }
+        await client.notify(toNotification(message));
+        this.log.debug(`Message "${message.name}" was sent to ${settings.name}.`);
+      } catch (error) {
+        this.log.warn(`Message "${message.name}" could not be sent to ${settings.name}: ${describe(error)}.`);
+      }
+    }));
+  }
+
+  private async poll(clock: Clock): Promise<void> {
+    if (clock.polling) {
+      return;
+    }
+    clock.polling = true;
+    try {
+      const mark = clock.accessory?.mark() ?? 0;
+      const info = await clock.client.device();
+      if (!this.stopped) {
+        this.connected(clock, info, mark);
+      }
+    } catch (error) {
+      await this.failed(clock, error);
+    } finally {
+      clock.polling = false;
+    }
+  }
+
+  private connected(clock: Clock, info: DeviceInfo, mark: number): void {
+    const { name } = clock.settings;
+    clock.failures = 0;
+    const first = !clock.confirmed;
+    if (!this.attachById(clock, info)) {
+      this.report(clock, `${name}: this is the same clock as another entry in the settings. The entry is ignored.`);
+      return;
+    }
+    clock.accessory?.update(info, mark);
+    if (first) {
+      this.log.info(`${name}: connected (${info.model}, AWTRIX NG ${info.version}).`);
+      this.removeUnusedClocks();
+    } else if (clock.reported) {
+      this.log.info(`${name}: reachable again.`);
+    }
+    clock.reported = undefined;
+  }
+
+  private async failed(clock: Clock, error: unknown): Promise<void> {
+    const { name, address } = clock.settings;
+    clock.failures += 1;
+    if (clock.confirmed && clock.failures < FAILURES_UNTIL_UNREACHABLE) {
+      this.log.debug(`${name}: ${describe(error)}.`);
+      return;
+    }
+    clock.accessory?.setUnreachable();
+    if (error instanceof ClockError && error.kind === 'refused') {
+      const legacy = await clock.client.legacyVersion();
+      if (legacy) {
+        this.report(clock, `${name}: this clock runs AWTRIX 3 (${legacy}). The plugin needs AWTRIX NG.`);
+        return;
+      }
+    }
+    this.report(clock, `${name} (${addressText(address)}): ${describe(error)}.`);
+  }
+
+  /** Writes a problem to the log once, not every 30 seconds. */
+  private report(clock: Clock, problem: string): void {
+    if (!this.stopped && clock.reported !== problem) {
+      clock.reported = problem;
+      this.log.warn(problem);
+    }
+  }
+
+  /** For a clock that has not answered yet: its accessory from the last time, so that the Home app shows "No Response". */
+  private attachByAddress(clock: Clock): void {
+    const address = addressText(clock.settings.address);
+    const accessory = [...this.cached.values()].find(item => item.context['kind'] === 'clock' && item.context['address'] === address);
+    if (accessory && !this.clocks.some(other => other.accessory?.accessory === accessory)) {
+      clock.accessory = this.handler(clock, accessory);
+    }
+  }
+
+  /** The ID of the clock decides, not its address. So rooms and automations survive a new IP address. */
+  private attachById(clock: Clock, info: DeviceInfo): boolean {
+    const id = `clock:${info.uid}`;
+    const uuid = this.api.hap.uuid.generate(`${PLUGIN_NAME}:${id}`);
+    const other = this.clocks.find(item => item !== clock && item.accessory?.accessory.UUID === uuid);
+    if (other?.confirmed) {
+      return false;
+    }
+    if (other) {
+      other.accessory = undefined;
+    }
+    if (clock.accessory?.accessory.UUID !== uuid || !clock.confirmed) {
+      const context = { kind: 'clock', address: addressText(clock.settings.address) };
+      const accessory = this.accessoryFor(id, clock.settings.name, this.api.hap.Categories.LIGHTBULB, context);
+      if (clock.accessory?.accessory !== accessory) {
+        clock.accessory = this.handler(clock, accessory);
+      }
+    }
+    clock.confirmed = true;
+    return true;
+  }
+
+  private handler(clock: Clock, accessory: PlatformAccessory): ClockAccessory {
+    return new ClockAccessory(this.api, this.log, accessory, clock.settings, clock.client);
+  }
+
+  /** The accessory from the cache, or a new one. */
+  private accessoryFor(id: string, name: string, category: number, context: Record<string, string>): PlatformAccessory {
+    const uuid = this.api.hap.uuid.generate(`${PLUGIN_NAME}:${id}`);
+    const existing = this.cached.get(uuid);
+    if (existing) {
+      Object.assign(existing.context, context);
+      // Homebridge 1.8 does not have updateDisplayName().
+      if (existing.displayName !== name && typeof existing.updateDisplayName === 'function') {
+        existing.updateDisplayName(name);
+      }
+      this.api.updatePlatformAccessories([existing]);
+      return existing;
+    }
+    const accessory = new this.api.platformAccessory(name, uuid, category);
+    Object.assign(accessory.context, context);
+    this.cached.set(uuid, accessory);
+    this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+    return accessory;
+  }
+
+  /** Only when every clock has answered it is certain that an accessory belongs to none of them. */
+  private removeUnusedClocks(): void {
+    if (this.settings.clocksComplete && this.clocks.every(clock => clock.confirmed)) {
+      this.remove(accessory => accessory.context['kind'] === 'clock' && !this.clocks.some(clock => clock.accessory?.accessory === accessory));
+    }
+  }
+
+  private remove(unused: (accessory: PlatformAccessory) => boolean): void {
+    const accessories = [...this.cached.values()].filter(unused);
+    if (accessories.length > 0) {
+      accessories.forEach(accessory => this.cached.delete(accessory.UUID));
+      this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories);
+      this.log.info(`Removed from HomeKit: ${accessories.map(accessory => accessory.displayName).join(', ')}.`);
+    }
+  }
+}

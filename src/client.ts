@@ -1,0 +1,187 @@
+import { request } from 'node:http';
+import type { Address } from './config.js';
+
+/**
+ * offline: no answer. login: user name or password missing or wrong.
+ * refused: the device answered, but not as expected.
+ */
+export type ClockErrorKind = 'offline' | 'login' | 'refused';
+
+export class ClockError extends Error {
+  constructor(public readonly kind: ClockErrorKind, message: string) {
+    super(message);
+  }
+}
+
+/** What the plugin uses of GET /api/v1/device. Sensors that a clock does not have are undefined. */
+export interface DeviceInfo {
+  uid: string;
+  version: string;
+  model: string;
+  power: boolean;
+  /** 0 to 255, as the display shows it right now. */
+  brightness: number;
+  temperature: number | undefined;
+  humidity: number | undefined;
+  /** 0 to 100 percent. This is not lux. */
+  lightLevel: number | undefined;
+}
+
+/** The part of a notification that the plugin uses. */
+export interface Notification {
+  text: string;
+  repeat: number;
+  textColor?: string;
+  icon?: string;
+  sound?: string;
+  durationMs?: number;
+  wakeup?: boolean;
+  stack?: boolean;
+}
+
+const TIMEOUT_MS = 4_000;
+const MAX_ANSWER_BYTES = 262_144;
+
+function parse(body: string): Record<string, unknown> | undefined {
+  try {
+    const value: unknown = JSON.parse(body);
+    return typeof value === 'object' && value !== null ? value as Record<string, unknown> : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function finite(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+/** The text of an error answer: {"error":{"code":"...","message":"...","field":"..."}} */
+function reason(status: number, answer: Record<string, unknown> | undefined): string {
+  const error = answer?.['error'];
+  if (typeof error === 'object' && error !== null) {
+    const { message, field } = error as { message?: unknown; field?: unknown };
+    if (typeof message === 'string') {
+      return typeof field === 'string' ? `${message} (${field})` : message;
+    }
+  }
+  return `HTTP status ${status}`;
+}
+
+/** Talks to one clock over its HTTP API. The requests run one after the other, because the TC001 has little memory. */
+export class ClockClient {
+  private last: Promise<unknown> = Promise.resolve();
+
+  constructor(
+    private readonly address: Address,
+    private readonly login?: { username: string; password: string },
+    private readonly timeoutMs = TIMEOUT_MS,
+  ) {}
+
+  async device(): Promise<DeviceInfo> {
+    const answer = await this.send('GET', '/api/v1/device');
+    const { uid, version, boardType, matrixPower, brightness } = answer;
+    if (typeof uid !== 'string' || typeof version !== 'string' || typeof matrixPower !== 'boolean') {
+      throw new ClockError('refused', 'the answer does not come from AWTRIX NG');
+    }
+    return {
+      uid,
+      version,
+      // The firmware for the TC001 runs on other ESP32 boards, too, and does not say which one it is.
+      model: boardType === 'tc002' ? 'Ulanzi TC002' : 'Ulanzi TC001 / ESP32',
+      power: matrixPower,
+      brightness: finite(brightness) ?? 0,
+      temperature: finite(answer['temperature']),
+      humidity: finite(answer['humidity']),
+      lightLevel: finite(answer['lightLevel']),
+    };
+  }
+
+  /** Whether the display is on. */
+  async power(): Promise<boolean> {
+    return (await this.send('GET', '/api/v1/display'))['power'] !== false;
+  }
+
+  async setPower(power: boolean): Promise<void> {
+    await this.send('PATCH', '/api/v1/display', { power });
+  }
+
+  /** While auto-brightness is on, a clock with a light sensor ignores the brightness. So it has to be turned off. */
+  async setBrightness(brightness: number, hasLightSensor: boolean): Promise<void> {
+    await this.send('PATCH', '/api/v1/settings', hasLightSensor ? { autoBrightness: false, brightness } : { brightness });
+  }
+
+  async notify(notification: Notification): Promise<void> {
+    await this.send('POST', '/api/v1/notifications', notification);
+  }
+
+  /** The version of AWTRIX 3, the predecessor with another API. Undefined if it is something else. */
+  async legacyVersion(): Promise<string | undefined> {
+    try {
+      const { version } = await this.send('GET', '/api/stats');
+      return typeof version === 'string' ? version : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private send(method: string, path: string, body?: object): Promise<Record<string, unknown>> {
+    const result = this.last.then(() => this.exchange(method, path, body));
+    this.last = result.catch(() => undefined);
+    return result;
+  }
+
+  private exchange(method: string, path: string, body?: object): Promise<Record<string, unknown>> {
+    return new Promise((resolve, reject) => {
+      const payload = body ? Buffer.from(JSON.stringify(body)) : undefined;
+      const headers: Record<string, string | number> = { Accept: 'application/json' };
+      if (payload) {
+        headers['Content-Type'] = 'application/json';
+        headers['Content-Length'] = payload.length;
+      }
+      if (this.login) {
+        headers['Authorization'] = `Basic ${Buffer.from(`${this.login.username}:${this.login.password}`).toString('base64')}`;
+      }
+      const offline = (error: NodeJS.ErrnoException): void => {
+        const timedOut = error.name === 'TimeoutError' || error.name === 'AbortError';
+        reject(new ClockError('offline', timedOut ? 'no answer' : `no answer (${error.code ?? error.message})`));
+      };
+      const call = request({
+        host: this.address.host,
+        port: this.address.port,
+        method,
+        path,
+        headers,
+        // A new connection for every request: a clock closes idle connections without notice.
+        agent: false,
+        signal: AbortSignal.timeout(this.timeoutMs),
+      }, response => {
+        const chunks: Buffer[] = [];
+        let size = 0;
+        response.on('data', (chunk: Buffer) => {
+          size += chunk.length;
+          if (size > MAX_ANSWER_BYTES) {
+            response.destroy(new Error('the answer is too long'));
+            return;
+          }
+          chunks.push(chunk);
+        });
+        response.on('error', offline);
+        response.on('end', () => {
+          const status = response.statusCode ?? 0;
+          const answer = parse(Buffer.concat(chunks).toString('utf8'));
+          if (status === 401) {
+            reject(new ClockError('login', this.login
+              ? 'the user name or password is wrong'
+              : 'it asks for a user name and password. Enter them in the plugin settings'));
+          } else if (status < 200 || status > 299 || !answer) {
+            reject(new ClockError('refused', reason(status, answer)));
+          } else {
+            resolve(answer);
+          }
+        });
+      });
+      call.on('error', offline);
+      call.end(payload);
+    });
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "@2qt2bestr8/homebridge-awtrix-ng",
+  "displayName": "AWTRIX NG",
+  "version": "1.0.0-beta.1",
+  "description": "Homebridge plugin for Ulanzi TC001 and TC002 pixel clocks running AWTRIX NG. Issues: https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues",
+  "license": "MIT",
+  "author": "2Qt2beStr8",
+  "type": "module",
+  "main": "dist/index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/2Qt2beStr8/homebridge-awtrix-ng.git"
+  },
+  "bugs": {
+    "url": "https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues"
+  },
+  "homepage": "https://github.com/2Qt2beStr8/homebridge-awtrix-ng#readme",
+  "keywords": [
+    "homebridge-plugin",
+    "supports-hap",
+    "awtrix",
+    "awtrix-ng",
+    "ulanzi",
+    "tc001",
+    "tc002",
+    "pixel-clock",
+    "homekit",
+    "apple-home",
+    "notifications"
+  ],
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || ^26.0.0",
+    "homebridge": "^1.8.0 || ^2.0.0"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.js",
+    "!dist/testing",
+    "config.schema.json",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "lint": "eslint src --max-warnings=0",
+    "test": "npm run build && node --test \"dist/**/*.test.js\"",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run lint && npm run build"
+  },
+  "devDependencies": {
+    "@homebridge/hap-nodejs": "^2.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.15.0",
+    "homebridge": "^2.5.1",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.73.0"
+  }
+}
