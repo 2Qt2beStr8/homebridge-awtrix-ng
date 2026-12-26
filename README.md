@@ -26,7 +26,7 @@
 > The clock needs the firmware [AWTRIX NG](https://github.com/Blueforcer/awtrix-ng). The original Ulanzi firmware and AWTRIX 3 are not supported.
 
 > [!NOTE]
-> This is a beta. See [Testing status](#testing-status) for what has been tested on real clocks.
+> See [Testing status](#testing-status) for what has been tested on real clocks so far.
 
 ## At a glance
 
@@ -119,7 +119,7 @@ Every message is a switch in the Home app. When it is turned on, the clock shows
 | Sound | Name of a sound that is stored on the clock. |
 | Duration | Seconds. Empty: until the text has run through once. |
 | Important | See below. |
-| Only on these clocks | Names of the clocks, separated by commas. Empty: all. |
+| Only on these clocks | With several clocks, tap them under **Choose the clocks** at the top of the settings. Empty: all. |
 
 **At night:** a message is not shown while the display is off or during the quiet hours. It is not shown later either. An **important** message is always shown: it lights up a dark display and replaces the message that is being shown.
 
@@ -131,7 +131,7 @@ The clock can show values of **all** your Homebridge plugins as pages between it
 
 1. This feature reads the values the same way as the **Accessories** page of the Homebridge UI. If that page shows your devices, you are ready. If not, turn on **Enable UI Accessory Control** under **Settings > Startup & Environment** and restart Homebridge. Please read [Security](#security) first. Everything else in this plugin works without it.
 2. Open the plugin settings and tap **Find devices** at the top.
-3. Tap **Add** next to the value. Below, under **Values on the clock**, you can change the name in front of it, the color and the icon. Turn off **Show the name in front of the value** to show only the icon and the value.
+3. Tap **Add** next to the value. Below, under **Values on the clock**, you can change the name in front of it, the color and the icon. Turn off **Show the name in front of the value** to show only the icon and the value. With several clocks, tap the ones you want under **Choose the clocks**.
 4. Save and restart Homebridge. The page usually appears within a minute.
 
 A changed value arrives within about five seconds. If a value is no longer known, for example because its bridge has stopped, the page disappears after five minutes instead of showing an old value. The same happens when you remove a value from the settings.
@@ -230,8 +230,9 @@ Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/i
 | Values of another plugin, with Homebridge 2.6.0 and a simulated clock | Yes |
 | Real TC001 (AWTRIX NG 1.3.0) | Connection, display and messages, also with the display off |
 | Real TC002 (AWTRIX NG 1.3.0) | Connection, display and messages, also with the display off |
+| Value of another plugin on a real clock | Shown, with a FRITZ!DECT 440 |
 
-Not yet confirmed on a real clock: values of other plugins, icons, sounds, quiet hours, important messages, the login and the light level. [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
+Not yet confirmed on a real clock: icons, sounds, quiet hours, important messages, the login and the light level. [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
 
 ## Disclaimer and license
 

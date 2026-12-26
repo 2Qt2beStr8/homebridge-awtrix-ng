@@ -5,6 +5,10 @@
   .values-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .values-row .btn { min-width: 5.5rem; min-height: 2.75rem; margin: 0; }
   #values-status:empty { display: none; }
+  .clocks-row { padding: 0.5rem 0; border-top: 1px solid rgba(128, 128, 128, 0.35); }
+  .clocks-name { font-weight: 600; overflow-wrap: anywhere; }
+  .clocks-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+  .clocks-buttons .btn { min-height: 2.75rem; margin: 0; overflow-wrap: anywhere; }
 </style>
 
 <h5>Show values on the clock</h5>
@@ -14,6 +18,11 @@
 <div id="values-box" hidden>
   <input id="values-search" type="search" class="form-control" placeholder="Search, for example kitchen or temperature" aria-label="Search the values">
   <div id="values-list"></div>
+</div>
+<div id="clocks-box" class="mt-3" hidden>
+  <h5>Choose the clocks</h5>
+  <p>Tap the clocks on which a value or a message is shown. A check mark (✓) means it is shown there.</p>
+  <div id="clocks-list"></div>
 </div>
 <hr>
 
@@ -27,6 +36,8 @@
   const box = document.getElementById('values-box');
   const search = document.getElementById('values-search');
   const list = document.getElementById('values-list');
+  const clocksBox = document.getElementById('clocks-box');
+  const clocksList = document.getElementById('clocks-list');
   let values = [];
 
   const setStatus = (message, isError = false) => {
@@ -47,6 +58,88 @@
     return Array.isArray(block.values) ? block.values : [];
   };
 
+  const asText = value => typeof value === 'string' ? value.trim() : '';
+  /** Compares names the way the plugin does, see homeName in config.ts. */
+  const plain = name => name
+    .replace(/[^\p{L}\p{N}\p{Zs}’'&!._:;()/,-]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const rowsOf = (block, kind) => Array.isArray(block[kind]) ? block[kind] : [];
+  const clockNames = block => [...new Set(rowsOf(block, 'clocks').map(clock => plain(asText(clock?.name))).filter(Boolean))];
+  /** An empty list means all clocks. */
+  const clocksOf = entry => asText(entry.clocks).split(',').map(plain).filter(Boolean);
+
+  const chooseClock = async (kind, index, name) => {
+    try {
+      const blocks = await readBlocks();
+      const block = blocks.find(item => item.platform === PLATFORM);
+      const entry = rowsOf(block, kind)[index];
+      if (entry) {
+        const names = clockNames(block);
+        const before = clocksOf(entry);
+        const after = name === undefined
+          ? []
+          : names.filter(item => item === name ? !before.includes(item) : before.includes(item));
+        entry.clocks = after.length === names.length ? '' : after.join(', ');
+        await homebridge.updatePluginConfig(blocks);
+        setStatus(`${asText(entry.title) || asText(entry.name)}: ${entry.clocks || 'all clocks'}. Tap Save at the bottom.`);
+      }
+      await renderClocks();
+    } catch (error) {
+      setStatus(error?.message || 'The settings could not be changed.', true);
+    }
+  };
+
+  /** With a single clock there is nothing to choose. */
+  const renderClocks = async () => {
+    const block = (await readBlocks()).find(item => item.platform === PLATFORM);
+    const names = clockNames(block);
+    const rows = [];
+    for (const kind of ['values', 'messages']) {
+      rowsOf(block, kind).forEach((entry, index) => {
+        const title = asText(entry?.title) || asText(entry?.name);
+        if (!title) {
+          return;
+        }
+        const chosen = clocksOf(entry);
+        const row = document.createElement('div');
+        row.className = 'clocks-row';
+        const heading = document.createElement('div');
+        heading.className = 'clocks-name';
+        heading.textContent = kind === 'messages' ? `Message: ${title}` : title;
+        const buttons = document.createElement('div');
+        buttons.className = 'clocks-buttons';
+        for (const name of [undefined, ...names]) {
+          const isOn = name === undefined ? chosen.length === 0 : chosen.includes(name);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `btn ${isOn ? 'btn-primary' : 'btn-secondary'}`;
+          button.textContent = `${isOn ? '✓ ' : ''}${name ?? 'All clocks'}`;
+          button.dataset.key = `${kind}/${index}/${name ?? ''}`;
+          button.setAttribute('aria-pressed', String(isOn));
+          button.setAttribute('aria-label', `${heading.textContent}: ${name ?? 'All clocks'}`);
+          button.addEventListener('click', () => void chooseClock(kind, index, name));
+          buttons.append(button);
+        }
+        row.append(heading, buttons);
+        const unknown = chosen.filter(name => !names.includes(name));
+        if (unknown.length > 0) {
+          const note = document.createElement('div');
+          note.className = 'mt-3';
+          note.textContent = `There is no clock called: ${unknown.join(', ')}`;
+          row.append(note);
+        }
+        rows.push(row);
+      });
+    }
+    const focused = clocksList.contains(document.activeElement) ? document.activeElement.dataset.key : undefined;
+    clocksBox.hidden = names.length < 2 || rows.length === 0;
+    clocksList.replaceChildren(...rows);
+    if (focused) {
+      [...clocksList.querySelectorAll('button')].find(button => button.dataset.key === focused)?.focus();
+    }
+  };
+
   const toggle = async (item, button) => {
     button.disabled = true;
     try {
@@ -63,6 +156,7 @@
         ? `Removed: ${item.device}, ${item.value}. Tap Save at the bottom.`
         : `Added: ${item.device}, ${item.value}. You can change its name, color and icon below, or show only the value. Then tap Save at the bottom.`);
       await render();
+      await renderClocks();
     } catch (error) {
       setStatus(error?.message || 'The settings could not be changed.', true);
       button.disabled = false;
@@ -128,10 +222,14 @@
   });
   search.addEventListener('input', () => void render());
 
+  // The form below has changed, for example the name of a clock.
+  homebridge.addEventListener('configChanged', () => void renderClocks().catch(() => undefined));
+
   homebridge.addEventListener('ready', async () => {
     try {
       // Without this, the form stays empty when the plugin has not been set up yet.
       await homebridge.updatePluginConfig(await readBlocks());
+      await renderClocks();
     } catch (error) {
       setStatus(error?.message || 'The plugin settings could not be loaded.', true);
     }

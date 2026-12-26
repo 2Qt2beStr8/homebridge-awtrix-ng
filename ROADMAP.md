@@ -10,7 +10,7 @@ This roadmap describes the direction of AWTRIX NG for Homebridge. Priorities may
 - [x] **Values of all Homebridge plugins:** choose them from a list, without technical knowledge.
 - [x] **Icons included:** the plugin chooses a fitting icon and sends it along.
 - [ ] **Tests on real clocks:** values, icons, sounds, quiet hours and important messages on a TC001 and a TC002.
-- [ ] **Stable version 1.0.0**, once the beta feedback has been assessed.
+- [x] **Stable version 1.0.0**.
 
 ## Ideas for later
 
@@ -23,5 +23,5 @@ Do you miss something? [Tell us your wish](https://github.com/2Qt2beStr8/homebri
 ## Release policy
 
 - Beta releases are for gathering feedback and for tests on real clocks.
-- A beta becomes a stable version only after its changes have been tested.
+- Every version has to pass the automatic tests on Node.js 22, 24 and 26.
 - The [testing status](README.md#testing-status) in the README says what has really been tested. Automatic tests alone do not count as a test on a real clock.

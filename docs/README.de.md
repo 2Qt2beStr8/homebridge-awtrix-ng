@@ -12,7 +12,7 @@ Mit diesem Plugin für [Homebridge](https://homebridge.io) kommt deine Ulanzi-Pi
 > Auf der Uhr muss [AWTRIX NG](https://github.com/Blueforcer/awtrix-ng) laufen. Die originale Ulanzi-Firmware und AWTRIX 3 werden nicht unterstützt.
 
 > [!NOTE]
-> Das ist eine Beta. Unter [Teststand](#teststand) steht, was an echten Uhren getestet ist.
+> Unter [Teststand](#teststand) steht, was bisher an echten Uhren getestet ist.
 
 <p align="center">
   <img src="how-it-works.de.svg" alt="Das Plugin läuft in Homebridge, spricht in deinem Netzwerk mit der Uhr und zeigt sie in der Home-App. Auf Wunsch liest es Werte deiner anderen Plugins." width="640">
@@ -81,7 +81,7 @@ Jede Meldung ist ein Schalter in der Home-App. Schaltest du ihn ein, zeigt die U
 | Sound | Name eines Tons, der auf der Uhr gespeichert ist. |
 | Duration in seconds | Sekunden. Leer: bis der Text einmal durchgelaufen ist. |
 | Important | Wichtig, siehe unten. |
-| Only on these clocks | Namen der Uhren, mit Komma getrennt. Leer: alle. |
+| Only on these clocks | Bei mehreren Uhren oben in den Einstellungen unter **Choose the clocks** antippen. Leer: alle. |
 
 **Nachts:** Ist das Display aus oder gilt gerade die Nachtruhe (*Quiet hours*), wird eine Meldung nicht gezeigt, auch nicht später. Eine **wichtige** Meldung (*Important*) kommt immer: Sie schaltet ein dunkles Display für die Dauer der Meldung ein und ersetzt die Meldung, die gerade läuft.
 
@@ -93,7 +93,7 @@ Die Uhr kann Werte **aller** deiner Homebridge-Plugins als Seiten zwischen ihren
 
 1. Das Plugin liest die Werte auf demselben Weg wie die Seite **Geräte** der Homebridge-Oberfläche. Siehst du dort deine Geräte, ist alles bereit. Wenn nicht, schalte in den Homebridge-Einstellungen unter **Start & Umgebung** die **Gerätesteuerung über UI** ein und starte Homebridge neu. Lies bitte vorher den Abschnitt [Sicherheit](#sicherheit). Alles andere im Plugin funktioniert auch ohne diese Einstellung.
 2. Öffne die Einstellungen des Plugins und tippe ganz oben auf **Find devices**.
-3. Tippe neben dem gewünschten Wert auf **Add**. Weiter unten, unter **Values on the clock**, kannst du den Namen davor, die Farbe und das Icon ändern. Schaltest du **Show the name in front of the value** aus, zeigt die Uhr nur Icon und Wert.
+3. Tippe neben dem gewünschten Wert auf **Add**. Weiter unten, unter **Values on the clock**, kannst du den Namen davor, die Farbe und das Icon ändern. Schaltest du **Show the name in front of the value** aus, zeigt die Uhr nur Icon und Wert. Hast du mehrere Uhren, tippe unter **Choose the clocks** die gewünschten an.
 4. Speichere und starte Homebridge neu. Die Seite erscheint normalerweise innerhalb einer Minute.
 
 Ein geänderter Wert ist nach etwa fünf Sekunden auf der Uhr. Ist ein Wert nicht mehr bekannt, zum Beispiel weil seine Bridge gestoppt wurde, verschwindet die Seite nach fünf Minuten, statt einen alten Wert zu zeigen. Dasselbe passiert, wenn du einen Wert aus den Einstellungen entfernst.
@@ -156,8 +156,9 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Werte eines anderen Plugins, mit Homebridge 2.6.0 und simulierter Uhr | Ja |
 | Echte TC001 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen, auch bei ausgeschaltetem Display |
 | Echte TC002 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen, auch bei ausgeschaltetem Display |
+| Wert eines anderen Plugins an einer echten Uhr | Wird angezeigt, mit einem FRITZ!DECT 440 |
 
-Noch nicht an einer echten Uhr bestätigt: Werte anderer Plugins, Icons, Töne, Nachtruhe, wichtige Meldungen, Login und Umgebungslicht.
+Noch nicht an einer echten Uhr bestätigt: Icons, Töne, Nachtruhe, wichtige Meldungen, Login und Umgebungslicht.
 
 ## Hinweise und Lizenz
 

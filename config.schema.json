@@ -412,8 +412,8 @@
             "clocks": {
               "title": "Only on these clocks",
               "type": "string",
-              "placeholder": "Kitchen clock, Bedroom clock",
-              "description": "Names of the clocks as entered above, separated by commas. Leave empty for all clocks."
+              "placeholder": "All clocks",
+              "description": "With several clocks, tap them under Choose the clocks at the top of this page. This field shows the choice. Empty means all clocks."
             },
             "source": {
               "title": "Technical name",
@@ -775,8 +775,8 @@
             "clocks": {
               "title": "Only on these clocks",
               "type": "string",
-              "placeholder": "Kitchen clock, Bedroom clock",
-              "description": "Names of the clocks as entered above, separated by commas. Leave empty for all clocks."
+              "placeholder": "All clocks",
+              "description": "With several clocks, tap them under Choose the clocks at the top of this page. This field shows the choice. Empty means all clocks."
             }
           }
         }

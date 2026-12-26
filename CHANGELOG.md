@@ -2,9 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 1.0.0
 
-- New: for every value, you can choose whether the clock shows the name in front of it or only the icon and the value.
+First stable version. Display and messages have been tested on a real TC001 and TC002, and a value of another plugin has been shown on a real clock. The README lists what has not been confirmed on a real clock yet.
+
+- New: with several clocks, tap the ones on which a value or a message is shown. The names no longer have to be typed.
+- New: for every value, choose whether the clock shows the name in front of it or only the icon and the value.
+- Settings from the beta versions are kept.
 
 ## 1.0.0-beta.2
 

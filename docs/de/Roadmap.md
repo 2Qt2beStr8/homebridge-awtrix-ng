@@ -12,7 +12,7 @@ Hier steht, wohin sich AWTRIX NG für Homebridge entwickeln soll. Die Reihenfolg
 | **Werte aller Homebridge-Plugins** | Fertig | Aus einer Liste auswählen, ohne technisches Wissen. |
 | **Icons inklusive** | Fertig | Das Plugin wählt ein passendes Icon und schickt es mit. |
 | **Tests an echten Uhren** | Läuft | Werte, Icons, Töne, Nachtruhe und wichtige Meldungen auf TC001 und TC002. |
-| **Stabile Version 1.0.0** | Geplant | Sobald die Rückmeldungen zur Beta ausgewertet sind. |
+| **Stabile Version 1.0.0** | Fertig | Mit Auswahl der Uhren für jeden Wert und jede Meldung. |
 
 ## Ideen für später
 
@@ -27,5 +27,5 @@ Fehlt dir etwas? [Schreib uns deinen Wunsch](https://github.com/2Qt2beStr8/homeb
 ## Wie Versionen erscheinen
 
 - **Betas** sind zum Ausprobieren da und sammeln Rückmeldungen.
-- Eine Beta wird erst zur **stabilen Version**, wenn ihre Änderungen getestet sind.
+- Jede Version muss die **automatischen Tests** mit Node.js 22, 24 und 26 bestehen.
 - Der [Teststand](../README.de.md#teststand) zeigt, was wirklich getestet ist. Automatische Tests allein zählen nicht als Test an einer echten Uhr.
