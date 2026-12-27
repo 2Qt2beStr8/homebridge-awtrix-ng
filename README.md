@@ -230,9 +230,10 @@ Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/i
 | Values of another plugin, with Homebridge 2.6.0 and a simulated clock | Yes |
 | Real TC001 (AWTRIX NG 1.3.0) | Connection, display and messages, also with the display off |
 | Real TC002 (AWTRIX NG 1.3.0) | Connection, display and messages, also with the display off |
-| Value of another plugin on a real clock | Shown, with a FRITZ!DECT 440 |
+| Values of another plugin on a real clock | Text with a fitting icon, choice of the clocks, with and without the name. Tested with a FRITZ!DECT 440 |
+| Clock without power | Connects by itself when it is plugged in again |
 
-Not yet confirmed on a real clock: icons, sounds, quiet hours, important messages, the login and the light level. [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
+Not yet confirmed on a real clock: sounds, quiet hours, important messages, the login and the light level. [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
 
 ## Disclaimer and license
 

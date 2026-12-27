@@ -156,9 +156,10 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Werte eines anderen Plugins, mit Homebridge 2.6.0 und simulierter Uhr | Ja |
 | Echte TC001 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen, auch bei ausgeschaltetem Display |
 | Echte TC002 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen, auch bei ausgeschaltetem Display |
-| Wert eines anderen Plugins an einer echten Uhr | Wird angezeigt, mit einem FRITZ!DECT 440 |
+| Werte eines anderen Plugins an einer echten Uhr | Text mit passendem Icon, Auswahl der Uhren, mit und ohne Namen. Getestet mit einem FRITZ!DECT 440 |
+| Uhr ohne Strom | Verbindet sich nach dem Einstecken von selbst |
 
-Noch nicht an einer echten Uhr bestätigt: Icons, Töne, Nachtruhe, wichtige Meldungen, Login und Umgebungslicht.
+Noch nicht an einer echten Uhr bestätigt: Töne, Nachtruhe, wichtige Meldungen, Login und Umgebungslicht.
 
 ## Hinweise und Lizenz
 
