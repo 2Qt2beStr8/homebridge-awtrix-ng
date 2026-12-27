@@ -22,6 +22,8 @@ export class ClockAccessory {
   private percent = 100;
   private hasLightSensor = false;
   private reachable = false;
+  /** A failed command is in the log once, until the clock answers again. */
+  private failureReported = false;
   /** Changes with every start and end of a command. A state that was requested before is outdated. */
   private commands = 0;
 
@@ -70,6 +72,7 @@ export class ClockAccessory {
   update(info: DeviceInfo, mark: number): void {
     const { Service, Characteristic } = this.api.hap;
     this.reachable = true;
+    this.failureReported = false;
     this.hasLightSensor = info.lightLevel !== undefined;
     this.accessory.getService(Service.AccessoryInformation)
       ?.setCharacteristic(Characteristic.Manufacturer, 'AWTRIX NG')
@@ -168,11 +171,18 @@ export class ClockAccessory {
     this.commands += 1;
     try {
       await run();
+      this.failureReported = false;
       if (!this.reachable) {
         this.onAnswer();
       }
     } catch (error) {
-      this.log.warn(`${this.settings.name}: the command failed: ${error instanceof Error ? error.message : String(error)}.`);
+      const text = `${this.settings.name}: the command failed: ${error instanceof Error ? error.message : String(error)}.`;
+      if (this.failureReported) {
+        this.log.debug(text);
+      } else {
+        this.failureReported = true;
+        this.log.warn(text);
+      }
       throw this.noResponse();
     } finally {
       this.commands += 1;

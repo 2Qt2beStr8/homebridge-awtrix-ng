@@ -391,3 +391,22 @@ for (const [how, reconnect] of [
     assert.equal(await home.read('Kitchen', 'Lightbulb', 'On'), clock.power);
   });
 }
+
+test('reports a failed command once until the clock answers again', async t => {
+  const { clock, home } = await setup(t);
+  home.start({ clocks: [{ name: 'Kitchen', host: clock.host }] });
+  await connected(home);
+  const { port } = clock;
+  const failures = (): number => home.lines.filter(line => line.startsWith('warn: Kitchen: the command failed')).length;
+  const fail = () => assert.rejects(home.write('Kitchen', 'Lightbulb', 'On', false));
+  await clock.stop();
+  await fail();
+  await fail();
+  assert.equal(failures(), 1);
+  await clock.listen(port);
+  await home.write('Kitchen', 'Lightbulb', 'On', true);
+  await clock.stop();
+  await fail();
+  assert.equal(failures(), 2);
+  await clock.listen(port);
+});

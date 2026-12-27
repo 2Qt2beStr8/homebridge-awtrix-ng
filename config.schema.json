@@ -943,8 +943,14 @@
       "expandable": true,
       "expanded": false,
       "items": [
-        "quietHours.start",
-        "quietHours.end"
+        {
+          "key": "quietHours.start",
+          "type": "time"
+        },
+        {
+          "key": "quietHours.end",
+          "type": "time"
+        }
       ]
     },
     {
