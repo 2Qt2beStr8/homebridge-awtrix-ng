@@ -2,10 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 1.1.0-beta.1
+
+Beta. The new features have been tested automatically with simulated clocks, but not yet on a real clock.
 
 - New: pages only when they matter. Show a value only when it is active (open, on, motion, low battery), not active, or above or below a limit.
 - New: choose the sound of a message from a list of the melodies and MP3s on your clocks.
+- New: messages that stay. The message is shown once as usual and then stays as a page on the clock until you turn off its switch.
 - The duration of a message is now a number field instead of a slider.
 
 ## 1.0.3

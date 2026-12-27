@@ -51,7 +51,6 @@ These ideas are planned. There is no date, and plans can change.
 | Idea | What you get |
 | --- | --- |
 | **Matter values** | Values that a plugin only offers over Matter, for example the power of an outlet. |
-| **Messages that stay** | A message that stays on the clock as long as its switch is on. |
 
 **What do you miss?** [Tell us your wish](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml). The form takes a minute, and you are welcome to write in English or German. If your wish is [already there](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement), give it a 👍 so we can see what matters most.
 
@@ -118,6 +117,7 @@ Every message is a switch in the Home app. When it is turned on, the clock shows
 | Sound | A melody or an MP3 that is stored on the clock. Tap **Load sounds** at the top of the settings and choose it from the list. |
 | Duration | Seconds. Empty: until the text has run through once. |
 | Important | See below. |
+| Stay until the switch is turned off | The message is shown once as usual and then stays as a page on the clock until you turn off its switch. Good for "The laundry is done". |
 | Only on these clocks | With several clocks, tap them under **Choose the clocks** at the top of the settings. Empty: all. |
 
 **At night:** a message is not shown while the display is off or during the quiet hours. It is not shown later either. An **important** message is always shown: it lights up a dark display and replaces the message that is being shown.

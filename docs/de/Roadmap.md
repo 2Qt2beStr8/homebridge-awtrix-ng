@@ -14,13 +14,13 @@ Hier steht, wohin sich AWTRIX NG für Homebridge entwickeln soll. Die Reihenfolg
 | **Tests an echten Uhren** | Fertig | Werte, Icons, Töne, Nachtruhe und wichtige Meldungen auf TC001 und TC002. |
 | **Stabile Version 1.0.0** | Fertig | Mit Auswahl der Uhren für jeden Wert und jede Meldung. |
 | **Seiten nur bei Bedarf** | Im Test | Einen Wert nur zeigen, wenn eine Bedingung erfüllt ist. Kommt mit 1.1.0. |
+| **Meldungen, die bleiben** | Im Test | So lange, wie ihr Schalter eingeschaltet ist. Kommt mit 1.1.0. |
 
 ## Ideen für später
 
 | Thema | Worum es geht |
 | --- | --- |
 | **Matter-Werte** | Werte, die ein Plugin nur über Matter anbietet, zum Beispiel die Leistung einer Steckdose. Homebridge gibt sie nur über seine Weboberfläche heraus, deshalb braucht es dafür einen Login. |
-| **Meldungen, die bleiben** | So lange, wie ihr Schalter eingeschaltet ist. |
 
 Fehlt dir etwas? [Schreib uns deinen Wunsch](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml), gerne auf Deutsch.
 

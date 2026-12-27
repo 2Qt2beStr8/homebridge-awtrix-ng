@@ -75,12 +75,14 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     }
     for (const settings of this.settings.clocks) {
       const client = new ClockClient(settings.address, settings.login);
-      const values = this.settings.values.filter(value => !value.clocks || value.clocks.includes(settings.name));
+      const isHere = (item: { clocks: string[] | undefined }): boolean => !item.clocks || item.clocks.includes(settings.name);
+      const values = this.settings.values.filter(isHere);
+      const staying = this.settings.messages.filter(message => message.stay && isHere(message));
       const clock: Clock = {
         settings,
         client,
         accessory: undefined,
-        pages: new ClockPages(client, values, this.settings.format, message => this.log.warn(`${settings.name}: ${message}`)),
+        pages: new ClockPages(client, values, staying, this.settings.format, message => this.log.warn(`${settings.name}: ${message}`)),
         updatingPages: false,
         uptime: 0,
         confirmed: false,
@@ -96,7 +98,14 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     if (this.clocks.length > 0) {
       this.timer = setInterval(() => this.clocks.forEach(clock => void this.poll(clock)), POLL_MS);
       this.startValues();
+      if (this.values || this.settings.messages.some(message => message.stay)) {
+        this.pagesTimer = setInterval(() => this.updateAllPages(), PAGES_MS);
+      }
     }
+  }
+
+  private updateAllPages(): void {
+    this.clocks.forEach(clock => void this.updatePages(clock));
   }
 
   private startValues(): void {
@@ -111,7 +120,6 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     const values = new HomeValues(client, new Map(this.settings.values.map(value => [value.source, value.title])), this.log);
     this.values = values;
     values.start();
-    this.pagesTimer = setInterval(() => this.clocks.forEach(clock => void this.updatePages(clock, values)), PAGES_MS);
   }
 
   /** The connection to the bridges of this Homebridge. */
@@ -120,12 +128,12 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     return access && createClient(access, this.log);
   }
 
-  private async updatePages(clock: Clock, values: HomeValues): Promise<void> {
+  private async updatePages(clock: Clock): Promise<void> {
     if (!clock.confirmed || clock.failures > 0 || clock.updatingPages) {
       return;
     }
     clock.updatingPages = true;
-    await clock.pages.update(source => values.get(source));
+    await clock.pages.update(source => this.values?.get(source), message => this.switches.some(item => item.message === message && item.isOn));
     clock.updatingPages = false;
   }
 
@@ -142,7 +150,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     for (const message of this.settings.messages) {
       const accessory = this.accessoryFor(`message:${message.name}`, message.name, this.api.hap.Categories.SWITCH, { kind: 'message' });
       used.add(accessory.UUID);
-      this.switches.push(new MessageSwitch(this.api, accessory, message, item => this.sendMessage(item)));
+      this.switches.push(new MessageSwitch(this.api, accessory, message, item => this.sendMessage(item), () => this.updateAllPages()));
     }
     if (this.settings.messagesComplete) {
       this.remove(accessory => accessory.context['kind'] === 'message' && !used.has(accessory.UUID));

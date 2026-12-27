@@ -43,7 +43,6 @@ Diese Ideen sind geplant. Einen Termin gibt es nicht, und Pläne können sich ä
 | Idee | Was du davon hast |
 | --- | --- |
 | **Matter-Werte** | Werte, die ein Plugin nur über Matter anbietet, zum Beispiel die Leistung einer Steckdose. |
-| **Meldungen, die bleiben** | Eine Meldung, die so lange auf der Uhr steht, wie ihr Schalter eingeschaltet ist. |
 
 **Was fehlt dir?** [Schreib uns deinen Wunsch](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml), gerne auf Deutsch. Das Formular dauert eine Minute. Gibt es deinen Wunsch [schon](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement)? Dann gib ihm einen 👍, damit wir sehen, was am wichtigsten ist.
 
@@ -80,6 +79,7 @@ Jede Meldung ist ein Schalter in der Home-App. Schaltest du ihn ein, zeigt die U
 | Sound | Eine Melodie oder ein MP3, das auf der Uhr gespeichert ist. Tippe oben in den Einstellungen auf **Load sounds** und wähle es aus der Liste. |
 | Duration in seconds | Sekunden. Leer: bis der Text einmal durchgelaufen ist. |
 | Important | Wichtig, siehe unten. |
+| Stay until the switch is turned off | Die Meldung erscheint einmal wie gewohnt und bleibt dann als Seite auf der Uhr, bis du ihren Schalter ausschaltest. Gut für „Die Wäsche ist fertig“. |
 | Only on these clocks | Bei mehreren Uhren oben in den Einstellungen unter **Choose the clocks** antippen. Leer: alle. |
 
 **Nachts:** Ist das Display aus oder gilt gerade die Nachtruhe (*Quiet hours*), wird eine Meldung nicht gezeigt, auch nicht später. Eine **wichtige** Meldung (*Important*) kommt immer: Sie schaltet ein dunkles Display für die Dauer der Meldung ein und ersetzt die Meldung, die gerade läuft.

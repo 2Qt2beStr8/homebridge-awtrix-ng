@@ -37,6 +37,10 @@ export interface MessageSettings {
   durationMs: number | undefined;
   /** Shown during the quiet hours and on a display that is off, too. */
   important: boolean;
+  /** The message stays as a page on the clock until its switch is turned off. */
+  stay: boolean;
+  /** Name of that page on the clock. */
+  page: string;
   /** Names of the clocks. Undefined means all. */
   clocks: string[] | undefined;
 }
@@ -249,6 +253,8 @@ export function readSettings(config: PlatformConfig): Settings {
       sound: text(entry['sound']),
       durationMs: validDuration ? Math.round(seconds * 1000) : undefined,
       important: entry['important'] === true,
+      stay: entry['stay'] === true,
+      page: pageName(name, `message:${name}`),
       clocks: readClocks(entry, label),
     });
   }

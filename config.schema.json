@@ -819,6 +819,12 @@
               "default": false,
               "description": "Also shown during the quiet hours and when the display is off. The display then lights up for the message. An important message replaces the message that is being shown."
             },
+            "stay": {
+              "title": "Stay until the switch is turned off",
+              "type": "boolean",
+              "default": false,
+              "description": "The message is shown once as usual. After that, it stays on the clock as a page between the other apps until you turn off its switch in the Home app."
+            },
             "clocks": {
               "title": "Only on these clocks",
               "type": "string",
@@ -1005,6 +1011,7 @@
               "type": "number"
             },
             "messages[].important",
+            "messages[].stay",
             "messages[].clocks"
           ]
         }

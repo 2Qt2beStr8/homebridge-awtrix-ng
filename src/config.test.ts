@@ -32,7 +32,7 @@ test('uses sensible defaults', () => {
     name: 'Kitchen', address: { host: '192.168.1.20', port: 80 }, login: undefined, brightness: true, sensors: true, lightLevel: false,
   }]);
   assert.deepEqual(messages, [{
-    name: 'Door', text: 'Ding', color: undefined, icon: undefined, sound: undefined, durationMs: undefined, important: false, clocks: undefined,
+    name: 'Door', text: 'Ding', color: undefined, icon: undefined, sound: undefined, durationMs: undefined, important: false, stay: false, page: messages[0]?.page ?? '', clocks: undefined,
   }]);
 });
 
@@ -46,8 +46,9 @@ test('reads all fields of a message', () => {
   });
   assert.deepEqual(problems, []);
   assert.deepEqual(messages[0], {
-    name: 'A', text: 'a', color: '#FF0000', icon: { kind: 'stored', name: '1234' }, sound: 'chime', durationMs: 10_000, important: true, clocks: ['Kitchen'],
+    name: 'A', text: 'a', color: '#FF0000', icon: { kind: 'stored', name: '1234' }, sound: 'chime', durationMs: 10_000, important: true, clocks: ['Kitchen'], stay: false, page: messages[0]?.page,
   });
+  assert.match(messages[0]?.page ?? '', /^hb-a-[0-9a-f]{6}$/);
   assert.equal(messages[1]?.color, '#F80');
   assert.deepEqual(messages[1]?.clocks, ['Kitchen']);
 });

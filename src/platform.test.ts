@@ -410,3 +410,33 @@ test('reports a failed command once until the clock answers again', async t => {
   assert.equal(failures(), 2);
   await clock.listen(port);
 });
+
+test('a message that stays keeps its switch on, also after a restart of Homebridge', async t => {
+  const { clock, home } = await setup(t);
+  const config = { clocks: [{ name: 'Kitchen', host: clock.host }], messages: [{ name: 'Laundry', text: 'Done', stay: true }] };
+  home.start(config);
+  await connected(home);
+  await home.write('Laundry', 'Switch', 'On', true);
+  await until(() => clock.notifications.length === 1 && clock.pages.size === 1, 'the message and its page arrive');
+  assert.deepEqual([...clock.pages.values()].map(page => page['text']), ['Done']);
+  await new Promise(resolve => setTimeout(resolve, 1_100));
+  assert.equal(await home.read('Laundry', 'Switch', 'On'), true);
+
+  home.stop();
+  home.lines.length = 0;
+  home.start(config);
+  await connected(home);
+  assert.equal(await home.read('Laundry', 'Switch', 'On'), true);
+  assert.equal(clock.notifications.length, 1);
+  await home.write('Laundry', 'Switch', 'On', false);
+  await until(() => clock.pages.size === 0, 'the page is removed');
+  assert.equal(clock.notifications.length, 1);
+
+  // Without "stay" in the settings, the switch is off again.
+  await home.write('Laundry', 'Switch', 'On', true);
+  home.stop();
+  home.lines.length = 0;
+  home.start({ ...config, messages: [{ name: 'Laundry', text: 'Done' }] });
+  await connected(home);
+  assert.equal(await home.read('Laundry', 'Switch', 'On'), false);
+});

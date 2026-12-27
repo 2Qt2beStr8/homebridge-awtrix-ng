@@ -1,10 +1,11 @@
 import { ClockError } from './client.js';
 import type { ClockClient, Page } from './client.js';
 import { isMet } from './condition.js';
-import type { ValueSettings } from './config.js';
+import type { MessageSettings, ValueSettings } from './config.js';
 import { valueText } from './format.js';
 import type { FormatOptions, Reading } from './format.js';
 import { iconFor, iconImage } from './icons.js';
+import { toMessagePage } from './message.js';
 
 /** A page that does not change is sent again this often. A clock forgets its pages when it restarts. */
 export const REPEAT_MS = 120_000;
@@ -40,7 +41,7 @@ export function toPage(value: ValueSettings, reading: Reading | undefined, forma
   };
 }
 
-/** The value pages of one clock. */
+/** The pages of one clock: values, and messages that stay. */
 export class ClockPages {
   private readonly sent = new Map<string, { text: string; icon: string | undefined; at: number }>();
   private readonly reported = new Set<string>();
@@ -52,6 +53,7 @@ export class ClockPages {
   constructor(
     private readonly client: Pick<ClockClient, 'showPage' | 'removePage'>,
     private readonly values: ValueSettings[],
+    private readonly messages: MessageSettings[],
     private readonly format: FormatOptions,
     private readonly warn: (message: string) => void,
   ) {}
@@ -61,38 +63,48 @@ export class ClockPages {
     this.sent.clear();
   }
 
-  /** Sends what is new or due. */
-  async update(read: (source: string) => Reading | undefined, now = Date.now()): Promise<void> {
-    for (const value of this.values) {
-      const reading = read(value.source);
-      if (reading && !this.isWanted(value, reading, now)) {
-        if (!await this.hide(value.page)) {
-          return;
-        }
-        continue;
-      }
-      const page = toPage(value, reading, this.format);
-      const last = this.sent.get(value.page);
-      if (!page || (last?.text === page.text && last.icon === page.icon && now - last.at < REPEAT_MS)) {
-        continue;
-      }
-      this.hidden.delete(value.page);
-      this.sent.set(value.page, { text: page.text, icon: page.icon, at: now });
-      try {
-        await this.client.showPage(value.page, page);
-      } catch (error) {
-        this.sent.delete(value.page);
-        if (!(error instanceof ClockError) || error.kind !== 'refused') {
-          // The clock is offline. That is reported elsewhere, and the other pages would fail, too.
-          return;
-        }
-        const message = `Value "${value.title}" cannot be shown: ${error.message}.`;
-        if (!this.reported.has(message)) {
-          this.reported.add(message);
-          this.warn(message);
-        }
+  /** Sends what is new or due, and removes what is no longer wanted. */
+  async update(read: (source: string) => Reading | undefined, isOn: (message: MessageSettings) => boolean, now = Date.now()): Promise<void> {
+    for (const message of this.messages) {
+      const page = isOn(message) ? toMessagePage(message, LIFETIME_MS) : 'hide';
+      if (!await this.apply(message.page, `Message "${message.name}"`, page, now)) {
+        return;
       }
     }
+    for (const value of this.values) {
+      const reading = read(value.source);
+      const page = reading && !this.isWanted(value, reading, now) ? 'hide' : toPage(value, reading, this.format);
+      if (!await this.apply(value.page, `Value "${value.title}"`, page, now)) {
+        return;
+      }
+    }
+  }
+
+  /** False if the clock did not answer. That is reported elsewhere, and the other pages would fail, too. */
+  private async apply(name: string, label: string, page: Page | 'hide' | undefined, now: number): Promise<boolean> {
+    if (page === 'hide') {
+      return this.hide(name);
+    }
+    const last = this.sent.get(name);
+    if (!page || (last?.text === page.text && last.icon === page.icon && now - last.at < REPEAT_MS)) {
+      return true;
+    }
+    this.hidden.delete(name);
+    this.sent.set(name, { text: page.text, icon: page.icon, at: now });
+    try {
+      await this.client.showPage(name, page);
+    } catch (error) {
+      this.sent.delete(name);
+      if (!(error instanceof ClockError) || error.kind !== 'refused') {
+        return false;
+      }
+      const problem = `${label} cannot be shown: ${error.message}.`;
+      if (!this.reported.has(problem)) {
+        this.reported.add(problem);
+        this.warn(problem);
+      }
+    }
+    return true;
   }
 
   /** Without a value, the page is left alone. It disappears by itself after its lifetime. */
