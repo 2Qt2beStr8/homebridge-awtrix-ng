@@ -101,9 +101,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     if (this.clocks.length > 0) {
       this.timer = setInterval(() => this.clocks.forEach(clock => void this.poll(clock)), POLL_MS);
       this.startValues();
-      if (this.values || this.matter || this.settings.messages.some(message => message.stay)) {
-        this.pagesTimer = setInterval(() => this.updateAllPages(), PAGES_MS);
-      }
+      this.pagesTimer = setInterval(() => this.updateAllPages(), PAGES_MS);
     }
   }
 
@@ -128,6 +126,16 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     const values = new HomeValues(client, wanted(false), this.log);
     this.values = values;
     values.start();
+  }
+
+  /** The names are saved with the accessory. So a page that is deleted from the settings can be removed after the restart. */
+  private rememberPages(clock: Clock): void {
+    const accessory = clock.accessory?.accessory;
+    const { names } = clock.pages;
+    if (accessory && JSON.stringify(accessory.context['pages'] ?? []) !== JSON.stringify(names)) {
+      accessory.context['pages'] = names;
+      this.api.updatePlatformAccessories([accessory]);
+    }
   }
 
   private startMatter(wanted: Map<string, string>): void {
@@ -156,6 +164,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     clock.updatingPages = true;
     await clock.pages.update(source => this.values?.get(source) ?? this.matter?.get(source), message => this.switches.some(item => item.message === message && item.isOn));
     clock.updatingPages = false;
+    this.rememberPages(clock);
   }
 
   private stop(): void {
@@ -236,6 +245,9 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     }
     clock.uptime = info.uptime;
     if (first) {
+      const previous: unknown = clock.accessory?.accessory.context['pages'];
+      clock.pages.setPrevious(Array.isArray(previous) ? previous.filter(item => typeof item === 'string') : []);
+      this.rememberPages(clock);
       this.log.info(`${name}: connected (${info.model}, AWTRIX NG ${info.version}).`);
       this.removeUnusedClocks();
     } else if (clock.reported) {

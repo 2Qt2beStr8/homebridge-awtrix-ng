@@ -49,6 +49,8 @@ export class ClockPages {
   private readonly hidden = new Set<string>();
   /** When the condition of a page was last met. */
   private readonly met = new Map<string, number>();
+  /** Pages from before a restart that are not in the settings any more. */
+  private old: string[] = [];
 
   constructor(
     private readonly client: Pick<ClockClient, 'showPage' | 'removePage'>,
@@ -58,6 +60,17 @@ export class ClockPages {
     private readonly warn: (message: string) => void,
   ) {}
 
+  /** The names of all pages that this plugin has put on the clock, or can put there. */
+  get names(): string[] {
+    return [...[...this.messages, ...this.values].map(item => item.page), ...this.old];
+  }
+
+  /** Tells which pages were on the clock before a restart. What is not in the settings any more is removed with the next update. */
+  setPrevious(names: string[]): void {
+    const current = new Set(this.names);
+    this.old = names.filter(name => !current.has(name));
+  }
+
   /** The clock has lost all pages, because it has restarted. They are sent again with the next update. */
   reset(): void {
     this.sent.clear();
@@ -65,6 +78,12 @@ export class ClockPages {
 
   /** Sends what is new or due, and removes what is no longer wanted. */
   async update(read: (source: string) => Reading | undefined, isOn: (message: MessageSettings) => boolean, now = Date.now()): Promise<void> {
+    for (const name of this.old) {
+      if (!await this.hide(name)) {
+        return;
+      }
+    }
+    this.old = [];
     for (const message of this.messages) {
       const page = isOn(message) ? toMessagePage(message, LIFETIME_MS) : 'hide';
       if (!await this.apply(message.page, `Message "${message.name}"`, page, now)) {

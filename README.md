@@ -133,7 +133,7 @@ The clock can show values of **all** your Homebridge plugins as pages between it
 3. Tap **Add** next to the value. Below, under **Values on the clock**, you can change the name in front of it, the color and the icon. Turn off **Show the name in front of the value** to show only the icon and the value. With several clocks, tap the ones you want under **Choose the clocks**.
 4. Save and restart Homebridge. The page usually appears within a minute.
 
-A changed value arrives within about five seconds. If a value is no longer known, for example because its bridge has stopped, the page disappears after five minutes instead of showing an old value. The same happens when you remove a value from the settings.
+A changed value arrives within about five seconds. If a value is no longer known, for example because its bridge has stopped, the page disappears after five minutes instead of showing an old value. If you remove a value from the settings, its page disappears within seconds after the restart.
 
 ### Matter devices
 

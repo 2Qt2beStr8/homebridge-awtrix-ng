@@ -95,7 +95,7 @@ Die Uhr kann Werte **aller** deiner Homebridge-Plugins als Seiten zwischen ihren
 3. Tippe neben dem gewünschten Wert auf **Add**. Weiter unten, unter **Values on the clock**, kannst du den Namen davor, die Farbe und das Icon ändern. Schaltest du **Show the name in front of the value** aus, zeigt die Uhr nur Icon und Wert. Hast du mehrere Uhren, tippe unter **Choose the clocks** die gewünschten an.
 4. Speichere und starte Homebridge neu. Die Seite erscheint normalerweise innerhalb einer Minute.
 
-Ein geänderter Wert ist nach etwa fünf Sekunden auf der Uhr. Ist ein Wert nicht mehr bekannt, zum Beispiel weil seine Bridge gestoppt wurde, verschwindet die Seite nach fünf Minuten, statt einen alten Wert zu zeigen. Dasselbe passiert, wenn du einen Wert aus den Einstellungen entfernst.
+Ein geänderter Wert ist nach etwa fünf Sekunden auf der Uhr. Ist ein Wert nicht mehr bekannt, zum Beispiel weil seine Bridge gestoppt wurde, verschwindet die Seite nach fünf Minuten, statt einen alten Wert zu zeigen. Entfernst du einen Wert aus den Einstellungen, verschwindet seine Seite wenige Sekunden nach dem Neustart.
 
 ### Matter-Geräte
 

@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.0-beta.3
+
+- Fixed: a value or a message that stays was still shown for up to five minutes after it had been deleted from the settings. It now disappears within seconds after the restart.
+
 ## 1.1.0-beta.2
 
 Beta. Values of Matter devices have been tested with a real Homebridge and a simulated clock, but not yet on a real clock. The other new features of 1.1.0 have been tested on a real clock.

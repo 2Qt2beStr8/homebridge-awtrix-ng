@@ -440,3 +440,43 @@ test('a message that stays keeps its switch on, also after a restart of Homebrid
   await connected(home);
   assert.equal(await home.read('Laundry', 'Switch', 'On'), false);
 });
+
+test('removes pages that were deleted from the settings, also if the clock was off in the meantime', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const { clock, home } = await setup(t);
+  const clocks = [{ name: 'Kitchen', host: clock.host }];
+  const messages = [{ name: 'Laundry', text: 'Done', stay: true }, { name: 'Mail', text: 'Mail', stay: true }];
+  home.start({ clocks, messages });
+  await connected(home);
+  await home.write('Laundry', 'Switch', 'On', true);
+  await home.write('Mail', 'Switch', 'On', true);
+  t.mock.timers.tick(5_000);
+  await until(() => clock.notifications.length === 2, 'the messages arrive');
+  for (let round = 0; round < 20 && clock.pages.size < 2; round += 1) {
+    t.mock.timers.tick(5_000);
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  assert.equal(clock.pages.size, 2);
+  clock.pages.set('own-page', { text: 'Not from the plugin' });
+  home.stop();
+
+  // Homebridge restarts twice, and the clock does not answer the first time.
+  const { port } = clock;
+  await clock.stop();
+  home.lines.length = 0;
+  home.start({ clocks, messages: [] });
+  await until(() => home.lines.some(line => line.startsWith('warn: Kitchen')), 'the clock is reported');
+  home.stop();
+  await clock.listen(port);
+  home.start({ clocks, messages: [] });
+  await connected(home);
+  t.mock.timers.tick(5_000);
+  await until(() => clock.pages.size === 1, 'the deleted pages are gone');
+  assert.deepEqual([...clock.pages.keys()], ['own-page']);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.deepEqual(home.find('Kitchen').context['pages'], []);
+  const { length } = clock.requests;
+  t.mock.timers.tick(5_000);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(clock.requests.length, length);
+});
