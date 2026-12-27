@@ -264,6 +264,7 @@ Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/i
 | Light level and login of a TC001 | Yes |
 | Pages only when they matter (all choices), messages that stay, choice of a sound, on a real clock | Yes |
 | Values of Matter devices on a real clock, with Tuya devices | Yes |
+| Finding a real TC001 and TC002 in the network, and setting up the plugin from scratch | Yes |
 | Clock without power | Connects by itself when it is plugged in again |
 
 Does it work with your clock, too? [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
