@@ -50,7 +50,7 @@ These ideas are planned. There is no date, and plans can change.
 
 | Idea | What you get |
 | --- | --- |
-| **Clocks found by themselves** | No need to type the IP address. |
+| **New IP address? No problem** | A clock that got a new IP address is found again by itself. |
 
 **What do you miss?** [Tell us your wish](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml). The form takes a minute, and you are welcome to write in English or German. If your wish is [already there](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement), give it a 👍 so we can see what matters most.
 
@@ -99,7 +99,7 @@ Other clocks with AWTRIX NG should work as well, but have not been tested.
 
 1. Give the clock a fixed IP address in your router.
 2. In the Homebridge UI, go to **Plugins**, search for `@2qt2bestr8/homebridge-awtrix-ng` and install it.
-3. Open the plugin settings. Under **Clocks**, enter a name and the IP address, and save.
+3. Open the plugin settings, tap **Find clocks** and then **Add** next to your clock. If it is not found, enter a name and the IP address under **Clocks**. Save.
 4. Restart Homebridge. The log says `connected` with the model and the firmware version, and the clock appears in the Home app.
 
 It is a good idea to run the plugin as a [child bridge](https://github.com/homebridge/homebridge/wiki/Child-Bridges). A restart then only affects this plugin.

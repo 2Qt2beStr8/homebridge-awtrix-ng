@@ -1,6 +1,7 @@
 import { HomebridgePluginUiServer, RequestError } from '@homebridge/plugin-ui-utils';
 import { ClockClient } from '../dist/client.js';
 import { readLogin, readSettings } from '../dist/config.js';
+import { searchClocks } from '../dist/discovery.js';
 import { valueText } from '../dist/format.js';
 import { iconFor, iconImage } from '../dist/icons.js';
 import { LOGIN_HELP, readUiAccess, searchMatter } from '../dist/homebridge-ui.js';
@@ -13,6 +14,7 @@ class AwtrixUiServer extends HomebridgePluginUiServer {
   constructor() {
     super();
     this.onRequest('/values', this.values.bind(this));
+    this.onRequest('/clocks', () => searchClocks());
     this.onRequest('/sounds', this.sounds.bind(this));
     this.ready();
   }

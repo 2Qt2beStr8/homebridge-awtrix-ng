@@ -5,7 +5,7 @@
   .values-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .values-row .btn { min-width: 5.5rem; min-height: 2.75rem; margin: 0; }
   #values-status:empty { display: none; }
-  #clocks-status:empty, #sounds-status:empty { display: none; }
+  #found-status:empty, #clocks-status:empty, #sounds-status:empty { display: none; }
   .clocks-row { padding: 0.5rem 0; border-top: 1px solid rgba(128, 128, 128, 0.35); }
   .clocks-name { font-weight: 600; overflow-wrap: anywhere; }
   .clocks-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
@@ -14,6 +14,12 @@
   .clocks-buttons .btn { min-height: 2.75rem; margin: 0; overflow-wrap: anywhere; }
 </style>
 
+<h5>Find your clocks</h5>
+<p>Clocks with AWTRIX NG in the same network are found by themselves.</p>
+<button id="found-load" type="button" class="btn btn-primary">Find clocks</button>
+<p id="found-status" class="mt-3" role="status" aria-live="polite"></p>
+<div id="found-list"></div>
+<hr>
 <h5>Show values on the clock</h5>
 <p>The plugin finds the devices of all your Homebridge plugins by itself. Tap <strong>Add</strong> next to a value to show it as a page on the clock.</p>
 <button id="values-load" type="button" class="btn btn-primary">Find devices</button>
@@ -54,6 +60,10 @@
   const soundsButton = document.getElementById('sounds-load');
   const soundsStatus = document.getElementById('sounds-status');
   const soundsList = document.getElementById('sounds-list');
+  const foundButton = document.getElementById('found-load');
+  const foundStatus = document.getElementById('found-status');
+  const foundList = document.getElementById('found-list');
+  let foundClocks = [];
   let values = [];
   /** Per clock: { clock, sounds } or { clock, error }. Undefined until they are loaded. */
   let sounds;
@@ -209,6 +219,85 @@
     }
   };
 
+  /** The address without "http://" and "/", as the plugin reads it. */
+  const plainHost = clock => asText(clock?.host).toLowerCase().replace(/^http:\/\//, '').replace(/\/.*$/, '').replace(/:80$/, '');
+  const isAdded = (block, clock) => rowsOf(block, 'clocks').some(item => [clock.host, clock.hostname.toLowerCase(), `${clock.hostname.toLowerCase()}.local`].includes(plainHost(item)));
+
+  /** The name that was given to the clock, or its model. It has to be a new one. */
+  const newName = (block, { hostname, model }) => {
+    const base = /^awtrixng-[0-9a-f]{6}$/i.test(hostname) ? (/TC\d+/.exec(model)?.[0] ?? 'Clock') : plain(hostname) || 'Clock';
+    const names = clockNames(block);
+    let name = base;
+    for (let number = 2; names.includes(name); number += 1) {
+      name = `${base} ${number}`;
+    }
+    return name;
+  };
+
+  const addClock = async clock => {
+    try {
+      const blocks = await readBlocks();
+      const block = blocks[0];
+      if (!isAdded(block, clock)) {
+        const name = newName(block, clock);
+        // The form can add empty rows. They are dropped here.
+        block.clocks = [...rowsOf(block, 'clocks').filter(item => asText(item?.name) || asText(item?.host)), { name, host: clock.host, brightness: true, sensors: true, lightLevel: false }];
+        await homebridge.updatePluginConfig(blocks);
+        foundStatus.textContent = [
+          `Added: ${name}. You can change the name below under Clocks.`,
+          clock.needsLogin ? 'This clock has a login. Enter it there, too.' : '',
+          'Then tap Save at the bottom.',
+        ].filter(Boolean).join(' ');
+      }
+      await renderFound();
+      await renderChoices();
+    } catch (error) {
+      foundStatus.textContent = `Error: ${error?.message || 'The settings could not be changed.'}`;
+    }
+  };
+
+  const renderFound = async () => {
+    const [block] = await readBlocks();
+    foundList.replaceChildren(...foundClocks.map(clock => {
+      const row = document.createElement('div');
+      row.className = 'values-row';
+      const text = document.createElement('div');
+      text.className = 'values-text';
+      const added = isAdded(block, clock);
+      text.textContent = `${clock.hostname}: ${clock.model}, ${clock.host}${added ? ' (already added)' : ''}`;
+      row.append(text);
+      if (!added) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-primary';
+        button.textContent = 'Add';
+        button.setAttribute('aria-label', `Add ${clock.hostname}`);
+        button.addEventListener('click', () => {
+          button.disabled = true;
+          void addClock(clock);
+        });
+        row.append(button);
+      }
+      return row;
+    }));
+  };
+
+  foundButton.addEventListener('click', async () => {
+    foundButton.disabled = true;
+    foundStatus.textContent = 'Searching…';
+    try {
+      foundClocks = await homebridge.request('/clocks');
+      foundStatus.textContent = foundClocks.length > 0
+        ? `${foundClocks.length} ${foundClocks.length === 1 ? 'clock' : 'clocks'} found.`
+        : 'No clock found. Check that the clock is on and in the same network as Homebridge. In Docker, Homebridge needs the network mode "host". You can also enter the clock below under Clocks.';
+      await renderFound();
+    } catch (error) {
+      foundStatus.textContent = `Error: ${error?.message || 'The search did not work.'}`;
+    } finally {
+      foundButton.disabled = false;
+    }
+  });
+
   const chooseSound = async (index, sound) => {
     try {
       const blocks = await readBlocks();
@@ -269,6 +358,9 @@
   };
 
   const renderChoices = async () => {
+    if (foundClocks.length > 0) {
+      await renderFound();
+    }
     await renderClocks();
     await renderSounds();
   };

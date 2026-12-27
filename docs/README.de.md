@@ -42,7 +42,7 @@ Diese Ideen sind geplant. Einen Termin gibt es nicht, und Pläne können sich ä
 
 | Idee | Was du davon hast |
 | --- | --- |
-| **Uhren von selbst finden** | Du musst die IP-Adresse nicht mehr eintippen. |
+| **Neue IP-Adresse? Kein Problem** | Eine Uhr, die eine neue IP-Adresse bekommen hat, wird von selbst wiedergefunden. |
 
 **Was fehlt dir?** [Schreib uns deinen Wunsch](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml), gerne auf Deutsch. Das Formular dauert eine Minute. Gibt es deinen Wunsch [schon](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement)? Dann gib ihm einen 👍, damit wir sehen, was am wichtigsten ist.
 
@@ -60,7 +60,7 @@ Die Einstellungen des Plugins sind auf Englisch. Die englischen Begriffe stehen 
 
 1. Gib der Uhr im Router eine **feste IP-Adresse**.
 2. Öffne die Homebridge-Oberfläche, gehe zu **Plugins**, suche nach `@2qt2bestr8/homebridge-awtrix-ng` und installiere das Plugin.
-3. Öffne die Einstellungen des Plugins. Trage unter **Clocks** einen Namen (*Name*) und die *IP address* ein und speichere.
+3. Öffne die Einstellungen des Plugins, tippe auf **Find clocks** und bei deiner Uhr auf **Add**. Wird sie nicht gefunden, trage unter **Clocks** einen Namen (*Name*) und die *IP address* ein. Speichere.
 4. Stelle weiter unten bei *Language on the clock* **Deutsch** ein, wenn du Werte auf der Uhr anzeigen willst.
 5. Starte Homebridge neu. Im Log steht `connected` mit Modell und Firmware-Version, und die Uhr erscheint in der Home-App.
 

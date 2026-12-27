@@ -1,7 +1,7 @@
 {
   "name": "@2qt2bestr8/homebridge-awtrix-ng",
   "displayName": "AWTRIX NG",
-  "version": "1.1.0-beta.4",
+  "version": "1.1.0-beta.5",
   "description": "Homebridge plugin for Ulanzi TC001 and TC002 pixel clocks running AWTRIX NG. Issues: https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues",
   "license": "MIT",
   "author": "2Qt2beStr8",
@@ -57,7 +57,8 @@
   },
   "dependencies": {
     "@homebridge/hap-client": "^5.5.0",
-    "@homebridge/plugin-ui-utils": "^2.3.1"
+    "@homebridge/plugin-ui-utils": "^2.3.1",
+    "bonjour-service": "^1.4.0"
   },
   "devDependencies": {
     "@homebridge/hap-nodejs": "^2.0.0",
