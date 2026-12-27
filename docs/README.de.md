@@ -172,6 +172,7 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Werte eines anderen Plugins an einer echten Uhr | Text mit passendem Icon, Auswahl der Uhren, mit und ohne Namen. Getestet mit einem FRITZ!DECT 440 |
 | Töne, wichtige Meldungen und Nachtruhe an TC001 und TC002 | Ja |
 | Umgebungslicht und Login einer TC001 | Ja |
+| Seiten nur bei Bedarf (Grenzwert), Meldungen, die bleiben, und Auswahl eines Tons, an einer echten Uhr | Ja |
 | Uhr ohne Strom | Verbindet sich nach dem Einstecken von selbst |
 
 Läuft das Plugin auch mit deiner Uhr? [Schreib uns, was bei dir funktioniert](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).

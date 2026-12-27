@@ -246,6 +246,7 @@ Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/i
 | Values of another plugin on a real clock | Text with a fitting icon, choice of the clocks, with and without the name. Tested with a FRITZ!DECT 440 |
 | Sounds, important messages and quiet hours on a TC001 and a TC002 | Yes |
 | Light level and login of a TC001 | Yes |
+| Pages only when they matter (limit), messages that stay, choice of a sound, on a real clock | Yes |
 | Clock without power | Connects by itself when it is plugged in again |
 
 Does it work with your clock, too? [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
