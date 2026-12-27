@@ -5,16 +5,17 @@ import type { Page } from './client.js';
 import type { ValueSettings } from './config.js';
 import type { Reading } from './format.js';
 import { iconImage } from './icons.js';
-import { ClockPages, LIFETIME_MS, REPEAT_MS } from './pages.js';
+import { ClockPages, HOLD_MS, LIFETIME_MS, REPEAT_MS } from './pages.js';
 
 const format = { language: 'en', fahrenheit: false } as const;
 const value = (page: string, extra: Partial<ValueSettings> = {}): ValueSettings => ({
-  page, title: page, source: page, label: undefined, color: undefined, icon: undefined, clocks: undefined, ...extra,
+  page, title: page, source: page, label: undefined, color: undefined, icon: undefined, clocks: undefined, condition: undefined, ...extra,
 });
 const temperature = (number: number): Reading => ({ type: 'CurrentTemperature', service: 'TemperatureSensor', value: number, unit: 'celsius' });
 
 function setup(values: ValueSettings[]) {
   const shown: [string, Page][] = [];
+  const removed: string[] = [];
   const warnings: string[] = [];
   const state: { error: Error | undefined } = { error: undefined };
   const client = {
@@ -24,8 +25,14 @@ function setup(values: ValueSettings[]) {
       }
       shown.push([name, page]);
     },
+    removePage: async (name: string): Promise<void> => {
+      if (state.error) {
+        throw state.error;
+      }
+      removed.push(name);
+    },
   };
-  return { shown, warnings, state, pages: new ClockPages(client, values, format, message => warnings.push(message)) };
+  return { shown, removed, warnings, state, pages: new ClockPages(client, values, format, message => warnings.push(message)) };
 }
 
 test('sends a page when the value changes, and again before the clock removes it', async () => {
@@ -70,4 +77,37 @@ test('sends the icon that fits, and a new one when only the icon changes', async
   assert.deepEqual(shown.slice(3).map(([name, page]) => [name, page.text, page.icon === iconImage('battery-low')]), [
     ['auto', '20%', false], ['bell', '20%', false], ['none', '20%', false], ['auto', '20%', true],
   ]);
+});
+
+test('shows a page only while its condition is met', async () => {
+  const { shown, removed, state, pages } = setup([value('door', { condition: { kind: 'active' } }), value('kitchen')]);
+  const door = (open: number) => (source: string): Reading => source === 'door'
+    ? { type: 'ContactSensorState', service: 'ContactSensor', value: open }
+    : temperature(20);
+  // At the start, a page from before a restart is removed, once.
+  await pages.update(door(0), 0);
+  await pages.update(door(0), 5_000);
+  assert.deepEqual([shown.map(([name]) => name), removed], [['kitchen'], ['door']]);
+  await pages.update(door(1), 10_000);
+  assert.deepEqual(shown.at(-1)?.[1].text, 'open');
+  // The clock does not answer: the page is removed as soon as it does.
+  state.error = new ClockError('offline', 'no answer');
+  await pages.update(door(0), 15_000);
+  state.error = undefined;
+  await pages.update(door(0), 20_000);
+  assert.deepEqual(removed, ['door', 'door']);
+  await pages.update(door(1), 25_000);
+  assert.equal(shown.length, 3);
+});
+
+test('a value that moves around its limit keeps its page for a while', async () => {
+  const { shown, removed, pages } = setup([value('power', { condition: { kind: 'above', limit: 20 } })]);
+  await pages.update(() => temperature(21), 0);
+  await pages.update(() => temperature(19), 5_000);
+  await pages.update(() => temperature(19), HOLD_MS - 1);
+  assert.deepEqual([shown.length, removed], [2, []]);
+  await pages.update(() => temperature(19), HOLD_MS);
+  assert.deepEqual(removed, ['power']);
+  await pages.update(() => undefined, HOLD_MS + 5_000);
+  assert.equal(shown.length, 2);
 });

@@ -23,6 +23,9 @@ export class FakeClock {
   autoBrightness = false;
   /** Answers like AWTRIX 3 instead of AWTRIX NG. */
   legacy = false;
+  melodies: string[] = [];
+  /** Undefined: this clock cannot store MP3s. */
+  mp3s: string[] | undefined;
   login: string | undefined;
   /** Runs before every answer. A test can use it to delay the answer. */
   before: (request: FakeRequest) => Promise<void> = async () => undefined;
@@ -97,7 +100,16 @@ export class FakeClock {
       this.pages.set(page, data);
       return [200, { ok: true }];
     }
+    const removed = /^\/api\/v1\/apps\/([A-Za-z0-9_-]{1,32})$/.exec(path)?.[1];
+    if (method === 'DELETE' && removed !== undefined) {
+      this.pages.delete(removed);
+      return [200, { ok: true }];
+    }
     switch (`${method} ${path}`) {
+      case 'GET /api/v1/audio/melodies':
+        return [200, { melodies: this.melodies.map(name => ({ name, valid: true })) }];
+      case 'GET /api/v1/audio/mp3':
+        return this.mp3s ? [200, { files: this.mp3s.map(name => ({ name })), scripts: [] }] : refused(404, 'notFound', 'not found');
       case 'GET /api/v1/device':
         return [200, {
           version: '1.3.0',

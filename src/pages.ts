@@ -1,5 +1,6 @@
 import { ClockError } from './client.js';
 import type { ClockClient, Page } from './client.js';
+import { isMet } from './condition.js';
 import type { ValueSettings } from './config.js';
 import { valueText } from './format.js';
 import type { FormatOptions, Reading } from './format.js';
@@ -9,6 +10,8 @@ import { iconFor, iconImage } from './icons.js';
 export const REPEAT_MS = 120_000;
 /** The clock removes a page that is no longer sent: the value is gone, or Homebridge has stopped. An old value would be misleading. */
 export const LIFETIME_MS = 300_000;
+/** A value that moves around its limit does not make the page come and go all the time. */
+export const HOLD_MS = 30_000;
 
 function pageIcon({ icon }: ValueSettings, reading: Reading): string | undefined {
   switch (icon?.kind) {
@@ -41,9 +44,13 @@ export function toPage(value: ValueSettings, reading: Reading | undefined, forma
 export class ClockPages {
   private readonly sent = new Map<string, { text: string; icon: string | undefined; at: number }>();
   private readonly reported = new Set<string>();
+  /** Pages that are certainly not on the clock, because their condition is not met. */
+  private readonly hidden = new Set<string>();
+  /** When the condition of a page was last met. */
+  private readonly met = new Map<string, number>();
 
   constructor(
-    private readonly client: Pick<ClockClient, 'showPage'>,
+    private readonly client: Pick<ClockClient, 'showPage' | 'removePage'>,
     private readonly values: ValueSettings[],
     private readonly format: FormatOptions,
     private readonly warn: (message: string) => void,
@@ -57,11 +64,19 @@ export class ClockPages {
   /** Sends what is new or due. */
   async update(read: (source: string) => Reading | undefined, now = Date.now()): Promise<void> {
     for (const value of this.values) {
-      const page = toPage(value, read(value.source), this.format);
+      const reading = read(value.source);
+      if (reading && !this.isWanted(value, reading, now)) {
+        if (!await this.hide(value.page)) {
+          return;
+        }
+        continue;
+      }
+      const page = toPage(value, reading, this.format);
       const last = this.sent.get(value.page);
       if (!page || (last?.text === page.text && last.icon === page.icon && now - last.at < REPEAT_MS)) {
         continue;
       }
+      this.hidden.delete(value.page);
       this.sent.set(value.page, { text: page.text, icon: page.icon, at: now });
       try {
         await this.client.showPage(value.page, page);
@@ -77,6 +92,34 @@ export class ClockPages {
           this.warn(message);
         }
       }
+    }
+  }
+
+  /** Without a value, the page is left alone. It disappears by itself after its lifetime. */
+  private isWanted({ condition, page }: ValueSettings, reading: Reading, now: number): boolean {
+    if (!condition) {
+      return true;
+    }
+    const met = isMet(condition, reading, this.format.fahrenheit);
+    if (met) {
+      this.met.set(page, now);
+    }
+    const hold = condition.kind === 'above' || condition.kind === 'below' ? HOLD_MS : 0;
+    return met !== false || now - (this.met.get(page) ?? -Infinity) < hold;
+  }
+
+  /** Also removes a page that is left from before a restart of Homebridge. False if the clock did not answer. */
+  private async hide(page: string): Promise<boolean> {
+    if (this.hidden.has(page)) {
+      return true;
+    }
+    this.sent.delete(page);
+    try {
+      await this.client.removePage(page);
+      this.hidden.add(page);
+      return true;
+    } catch (error) {
+      return error instanceof ClockError && error.kind === 'refused';
     }
   }
 }

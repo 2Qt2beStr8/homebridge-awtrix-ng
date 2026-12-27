@@ -134,6 +134,28 @@ export class ClockClient {
     await this.send('PUT', `/api/v1/apps/pushed/${name}`, page);
   }
 
+  /** The clock also says yes if there is no such page. */
+  async removePage(name: string): Promise<void> {
+    await this.send('DELETE', `/api/v1/apps/${name}`);
+  }
+
+  /** The names of the melodies and MP3s on the clock. Not every clock can store MP3s. */
+  async sounds(): Promise<string[]> {
+    const names = (items: unknown): string[] => (Array.isArray(items) ? items : [])
+      .map(item => (item as { name?: unknown } | null)?.name)
+      .filter(name => typeof name === 'string');
+    const melodies = names((await this.send('GET', '/api/v1/audio/melodies'))['melodies']);
+    let files: string[] = [];
+    try {
+      files = names((await this.send('GET', '/api/v1/audio/mp3'))['files']).map(name => name.replace(/\.mp3$/i, ''));
+    } catch (error) {
+      if (!(error instanceof ClockError) || error.kind !== 'refused') {
+        throw error;
+      }
+    }
+    return [...new Set([...melodies, ...files])].sort((a, b) => a.localeCompare(b));
+  }
+
   /** The version of AWTRIX 3, the predecessor with another API. Undefined if it is something else. */
   async legacyVersion(): Promise<string | undefined> {
     try {

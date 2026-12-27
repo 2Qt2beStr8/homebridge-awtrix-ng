@@ -51,7 +51,6 @@ These ideas are planned. There is no date, and plans can change.
 | Idea | What you get |
 | --- | --- |
 | **Matter values** | Values that a plugin only offers over Matter, for example the power of an outlet. |
-| **Pages only when they matter** | Show a value only if something is up: the door is open, the fridge is too warm. |
 | **Messages that stay** | A message that stays on the clock as long as its switch is on. |
 
 **What do you miss?** [Tell us your wish](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml). The form takes a minute, and you are welcome to write in English or German. If your wish is [already there](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement), give it a 👍 so we can see what matters most.
@@ -116,7 +115,7 @@ Every message is a switch in the Home app. When it is turned on, the clock shows
 | Text | What the clock shows. A long text runs through once. |
 | Text color | A color from the list or your own, such as `#FF8800`. |
 | Icon | An icon from the list or your own, see [Icons](#icons). |
-| Sound | Name of a sound that is stored on the clock. |
+| Sound | A melody or an MP3 that is stored on the clock. Tap **Load sounds** at the top of the settings and choose it from the list. |
 | Duration | Seconds. Empty: until the text has run through once. |
 | Important | See below. |
 | Only on these clocks | With several clocks, tap them under **Choose the clocks** at the top of the settings. Empty: all. |
@@ -135,6 +134,20 @@ The clock can show values of **all** your Homebridge plugins as pages between it
 4. Save and restart Homebridge. The page usually appears within a minute.
 
 A changed value arrives within about five seconds. If a value is no longer known, for example because its bridge has stopped, the page disappears after five minutes instead of showing an old value. The same happens when you remove a value from the settings.
+
+### Pages only when they matter
+
+With **When to show it**, a page only appears when it is needed. It comes and goes by itself, within about five seconds.
+
+| Choice | Shown, for example |
+| --- | --- |
+| Always | At any time |
+| Only when active | Door or window open, lock not locked, light on, motion, smoke, water, low battery |
+| Only when not active | Door closed, light off |
+| Only above a limit | Room warmer than 25 °C, power above 100 W |
+| Only below a limit | Battery below 20 %, freezer below -20 °C |
+
+The limit uses the unit that the clock shows. After the value is back, the page stays for 30 more seconds, so that it does not flicker.
 
 ## Icons
 

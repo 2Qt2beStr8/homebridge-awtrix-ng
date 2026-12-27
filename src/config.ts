@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { PlatformConfig } from 'homebridge';
+import type { Condition } from './condition.js';
 import type { FormatOptions } from './format.js';
 import { isIconName } from './icons.js';
 import type { IconName } from './icons.js';
@@ -53,6 +54,8 @@ export interface ValueSettings {
   color: string | undefined;
   icon: IconChoice;
   clocks: string[] | undefined;
+  /** Undefined means always. */
+  condition: Condition | undefined;
 }
 
 export interface Settings {
@@ -170,6 +173,22 @@ export function readSettings(config: PlatformConfig): Settings {
     return names.length > 0 ? names : undefined;
   };
 
+  const readCondition = (entry: Record<string, unknown>, label: string): Condition | undefined => {
+    const kind = text(entry['showWhen']);
+    if (kind === 'active' || kind === 'inactive') {
+      return { kind };
+    }
+    if (kind !== 'above' && kind !== 'below') {
+      return undefined;
+    }
+    const limit = Number(text(entry['limit'])?.replace(',', '.') ?? NaN);
+    if (!Number.isFinite(limit)) {
+      problems.push(`${label}: the limit is missing. The value is always shown.`);
+      return undefined;
+    }
+    return { kind, limit };
+  };
+
   const clocks: ClockSettings[] = [];
   const clockEntries = list(config['clocks']).map(record).filter(entry => isFilled(entry, ['name', 'host']));
   for (const [index, entry] of clockEntries.entries()) {
@@ -256,6 +275,7 @@ export function readSettings(config: PlatformConfig): Settings {
       color: readColor(entry, label),
       icon: entry['icon'] === undefined ? { kind: 'auto' } : readIcon(entry),
       clocks: readClocks(entry, label),
+      condition: readCondition(entry, label),
     });
   }
 

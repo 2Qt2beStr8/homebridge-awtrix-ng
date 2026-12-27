@@ -43,7 +43,6 @@ Diese Ideen sind geplant. Einen Termin gibt es nicht, und Pläne können sich ä
 | Idee | Was du davon hast |
 | --- | --- |
 | **Matter-Werte** | Werte, die ein Plugin nur über Matter anbietet, zum Beispiel die Leistung einer Steckdose. |
-| **Seiten nur bei Bedarf** | Einen Wert nur zeigen, wenn etwas los ist: Die Tür steht offen, der Kühlschrank ist zu warm. |
 | **Meldungen, die bleiben** | Eine Meldung, die so lange auf der Uhr steht, wie ihr Schalter eingeschaltet ist. |
 
 **Was fehlt dir?** [Schreib uns deinen Wunsch](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml), gerne auf Deutsch. Das Formular dauert eine Minute. Gibt es deinen Wunsch [schon](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement)? Dann gib ihm einen 👍, damit wir sehen, was am wichtigsten ist.
@@ -78,7 +77,7 @@ Jede Meldung ist ein Schalter in der Home-App. Schaltest du ihn ein, zeigt die U
 | Text | Was die Uhr zeigt. Ein langer Text läuft einmal ganz durch. |
 | Text color | Farbe aus der Liste oder eine eigene, zum Beispiel `#FF8800`. |
 | Icon | Ein Icon aus der Liste oder ein eigenes, siehe [Icons](#icons). |
-| Sound | Name eines Tons, der auf der Uhr gespeichert ist. |
+| Sound | Eine Melodie oder ein MP3, das auf der Uhr gespeichert ist. Tippe oben in den Einstellungen auf **Load sounds** und wähle es aus der Liste. |
 | Duration in seconds | Sekunden. Leer: bis der Text einmal durchgelaufen ist. |
 | Important | Wichtig, siehe unten. |
 | Only on these clocks | Bei mehreren Uhren oben in den Einstellungen unter **Choose the clocks** antippen. Leer: alle. |
@@ -97,6 +96,20 @@ Die Uhr kann Werte **aller** deiner Homebridge-Plugins als Seiten zwischen ihren
 4. Speichere und starte Homebridge neu. Die Seite erscheint normalerweise innerhalb einer Minute.
 
 Ein geänderter Wert ist nach etwa fünf Sekunden auf der Uhr. Ist ein Wert nicht mehr bekannt, zum Beispiel weil seine Bridge gestoppt wurde, verschwindet die Seite nach fünf Minuten, statt einen alten Wert zu zeigen. Dasselbe passiert, wenn du einen Wert aus den Einstellungen entfernst.
+
+### Seiten nur bei Bedarf
+
+Mit **When to show it** erscheint eine Seite nur, wenn du sie brauchst. Sie kommt und geht von selbst, innerhalb von etwa fünf Sekunden.
+
+| Auswahl | Wird gezeigt, zum Beispiel |
+| --- | --- |
+| Always | Immer |
+| Only when active | Tür oder Fenster offen, Schloss nicht verriegelt, Licht an, Bewegung, Rauch, Wasser, Batterie schwach |
+| Only when not active | Tür zu, Licht aus |
+| Only above a limit | Raum wärmer als 25 °C, Leistung über 100 W |
+| Only below a limit | Batterie unter 20 %, Gefrierfach unter -20 °C |
+
+Den Grenzwert (*Limit*) gibst du in der Einheit an, die die Uhr zeigt. Ist der Wert wieder normal, bleibt die Seite noch 30 Sekunden stehen, damit sie nicht flackert.
 
 ## Icons
 

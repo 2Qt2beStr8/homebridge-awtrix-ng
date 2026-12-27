@@ -409,6 +409,53 @@
                 "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
               }
             },
+            "showWhen": {
+              "title": "When to show it",
+              "type": "string",
+              "default": "always",
+              "description": "The page appears and disappears by itself, within about five seconds.",
+              "oneOf": [
+                {
+                  "title": "Always",
+                  "enum": [
+                    "always"
+                  ]
+                },
+                {
+                  "title": "Only when active: open, on, motion, alarm, low battery",
+                  "enum": [
+                    "active"
+                  ]
+                },
+                {
+                  "title": "Only when not active: closed, off",
+                  "enum": [
+                    "inactive"
+                  ]
+                },
+                {
+                  "title": "Only above a limit",
+                  "enum": [
+                    "above"
+                  ]
+                },
+                {
+                  "title": "Only below a limit",
+                  "enum": [
+                    "below"
+                  ]
+                }
+              ]
+            },
+            "limit": {
+              "title": "Limit",
+              "type": "number",
+              "placeholder": "25",
+              "description": "In the unit that the clock shows. The page stays for 30 more seconds after the value is back.",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && ['above', 'below'].includes(model.values[arrayIndices].showWhen);"
+              }
+            },
             "clocks": {
               "title": "Only on these clocks",
               "type": "string",
@@ -757,7 +804,7 @@
             "sound": {
               "title": "Sound",
               "type": "string",
-              "description": "Name of a sound that is stored on the clock. Leave empty for no sound."
+              "description": "Name of a sound that is stored on the clock. It is easier to choose it under Choose a sound at the top of this page. Leave empty for no sound."
             },
             "duration": {
               "title": "Duration in seconds",
@@ -905,6 +952,14 @@
                 "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
               }
             },
+            "values[].showWhen",
+            {
+              "key": "values[].limit",
+              "type": "number",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && ['above', 'below'].includes(model.values[arrayIndices].showWhen);"
+              }
+            },
             "values[].clocks",
             {
               "type": "fieldset",
@@ -945,7 +1000,10 @@
               }
             },
             "messages[].sound",
-            "messages[].duration",
+            {
+              "key": "messages[].duration",
+              "type": "number"
+            },
             "messages[].important",
             "messages[].clocks"
           ]

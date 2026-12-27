@@ -115,3 +115,13 @@ test('a command does not wait long for a silent clock, and is not sent later', a
   await client.setPower(false);
   assert.equal(clock.power, false);
 });
+
+test('lists the sounds of a clock, with and without MP3s', async t => {
+  const clock = await FakeClock.start();
+  t.after(() => clock.stop());
+  clock.melodies = ['testton', 'ding'];
+  const client = new ClockClient({ host: '127.0.0.1', port: clock.port });
+  assert.deepEqual(await client.sounds(), ['ding', 'testton']);
+  clock.mp3s = ['bell.mp3'];
+  assert.deepEqual(await client.sounds(), ['bell', 'ding', 'testton']);
+});

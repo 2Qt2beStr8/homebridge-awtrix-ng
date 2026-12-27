@@ -113,7 +113,7 @@ test('reads values and gives every page a valid name', () => {
     'Value "By hand": choose it from the list at the top of the plugin settings.',
   ]);
   assert.deepEqual(values[0], {
-    page: values[0]?.page, title: 'Küche: Current Temperature', source: 'A/1/8/CurrentTemperature', label: 'Küche', color: '#00CCFF', icon: { kind: 'stored', name: 'thermo' }, clocks: ['Kitchen'],
+    page: values[0]?.page, title: 'Küche: Current Temperature', source: 'A/1/8/CurrentTemperature', label: 'Küche', color: '#00CCFF', icon: { kind: 'stored', name: 'thermo' }, clocks: ['Kitchen'], condition: undefined,
   });
   assert.match(values[0]?.page ?? '', /^hb-kueche-current-tempe-[0-9a-f]{6}$/);
   assert.match(values[1]?.page ?? '', /^hb-[0-9a-f]{6}$/);
@@ -171,4 +171,16 @@ test('every list of the settings page has one wrapper, otherwise Homebridge spre
   for (const list of lists) {
     assert.deepEqual(list.items?.map(item => item.type), ['div']);
   }
+});
+
+test('reads when a value is shown', () => {
+  const read = (extra: object) => readSettings({ platform: 'AwtrixNG', values: [{ title: 'Kitchen', source: 'a', ...extra }] });
+  assert.equal(read({}).values[0]?.condition, undefined);
+  assert.equal(read({ showWhen: 'always', limit: 5 }).values[0]?.condition, undefined);
+  assert.deepEqual(read({ showWhen: 'active' }).values[0]?.condition, { kind: 'active' });
+  assert.deepEqual(read({ showWhen: 'below', limit: 0 }).values[0]?.condition, { kind: 'below', limit: 0 });
+  assert.deepEqual(read({ showWhen: 'above', limit: '2,5' }).values[0]?.condition, { kind: 'above', limit: 2.5 });
+  const missing = read({ showWhen: 'above' });
+  assert.equal(missing.values[0]?.condition, undefined);
+  assert.match(missing.problems[0] ?? '', /the limit is missing/);
 });

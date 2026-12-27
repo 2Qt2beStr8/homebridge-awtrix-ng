@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- New: pages only when they matter. Show a value only when it is active (open, on, motion, low battery), not active, or above or below a limit.
+- New: choose the sound of a message from a list of the melodies and MP3s on your clocks.
+- The duration of a message is now a number field instead of a slider.
+
 ## 1.0.3
 
 - Fixed: in the settings, the first clock only showed its login, without name and IP address, and the login of the other clocks was missing. The first value was affected, too. If you have entered a login with an earlier version, check that it is at the right clock.

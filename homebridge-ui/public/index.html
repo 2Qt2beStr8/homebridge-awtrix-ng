@@ -5,9 +5,11 @@
   .values-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .values-row .btn { min-width: 5.5rem; min-height: 2.75rem; margin: 0; }
   #values-status:empty { display: none; }
+  #sounds-status:empty { display: none; }
   .clocks-row { padding: 0.5rem 0; border-top: 1px solid rgba(128, 128, 128, 0.35); }
   .clocks-name { font-weight: 600; overflow-wrap: anywhere; }
   .clocks-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+  .sounds-select { width: 100%; min-height: 2.75rem; margin-top: 0.4rem; font-size: 16px; }
   .clocks-buttons .btn { min-height: 2.75rem; margin: 0; overflow-wrap: anywhere; }
 </style>
 
@@ -24,6 +26,13 @@
   <p>Tap the clocks on which a value or a message is shown. A check mark (✓) means it is shown there.</p>
   <div id="clocks-list"></div>
 </div>
+<div id="sounds-box" class="mt-3" hidden>
+  <h5>Choose a sound</h5>
+  <p>The plugin reads the melodies and MP3s that are stored on your clocks.</p>
+  <button id="sounds-load" type="button" class="btn btn-primary">Load sounds</button>
+  <p id="sounds-status" class="mt-3" role="status" aria-live="polite"></p>
+  <div id="sounds-list"></div>
+</div>
 <hr>
 
 <script>
@@ -38,7 +47,13 @@
   const list = document.getElementById('values-list');
   const clocksBox = document.getElementById('clocks-box');
   const clocksList = document.getElementById('clocks-list');
+  const soundsBox = document.getElementById('sounds-box');
+  const soundsButton = document.getElementById('sounds-load');
+  const soundsStatus = document.getElementById('sounds-status');
+  const soundsList = document.getElementById('sounds-list');
   let values = [];
+  /** Per clock: { clock, sounds } or { clock, error }. Undefined until they are loaded. */
+  let sounds;
 
   const setStatus = (message, isError = false) => {
     status.textContent = isError ? `Error: ${message}` : message;
@@ -105,7 +120,7 @@
         await homebridge.updatePluginConfig(blocks);
         setStatus(`${asText(entry.title) || asText(entry.name)}: ${entry.clocks || 'all clocks'}. Tap Save at the bottom.`);
       }
-      await renderClocks();
+      await renderChoices();
     } catch (error) {
       setStatus(error?.message || 'The settings could not be changed.', true);
     }
@@ -160,6 +175,87 @@
       [...clocksList.querySelectorAll('button')].find(button => button.dataset.key === focused)?.focus();
     }
   };
+
+  const chooseSound = async (index, sound) => {
+    try {
+      const blocks = await readBlocks();
+      const entry = rowsOf(blocks[0], 'messages')[index];
+      if (entry) {
+        entry.sound = sound;
+        await homebridge.updatePluginConfig(blocks);
+        soundsStatus.textContent = `${asText(entry.name)}: ${sound || 'no sound'}. Tap Save at the bottom.`;
+      }
+      await renderSounds();
+    } catch (error) {
+      soundsStatus.textContent = `Error: ${error?.message || 'The settings could not be changed.'}`;
+    }
+  };
+
+  const renderSounds = async () => {
+    const [block] = await readBlocks();
+    const rows = [];
+    const answered = (sounds ?? []).filter(item => item.sounds);
+    rowsOf(block, 'messages').forEach((entry, index) => {
+      const name = asText(entry?.name);
+      if (!name || answered.length === 0) {
+        return;
+      }
+      const chosen = clocksOf(entry);
+      const targets = answered.filter(item => chosen.length === 0 || chosen.includes(item.clock));
+      const current = asText(entry.sound);
+      const names = [...new Set(targets.flatMap(item => item.sounds))].sort((a, b) => a.localeCompare(b));
+      const select = document.createElement('select');
+      select.className = 'form-control sounds-select';
+      select.setAttribute('aria-label', `Sound of the message ${name}`);
+      const add = (value, text) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = text;
+        option.selected = value === current;
+        select.append(option);
+      };
+      add('', 'No sound');
+      for (const sound of names) {
+        const on = targets.filter(item => item.sounds.includes(sound));
+        add(sound, on.length === targets.length ? sound : `${sound} (only on ${on.map(item => item.clock).join(', ')})`);
+      }
+      if (current && !names.includes(current)) {
+        add(current, `${current} (not found)`);
+      }
+      select.addEventListener('change', () => void chooseSound(index, select.value));
+      const row = document.createElement('div');
+      row.className = 'clocks-row';
+      const heading = document.createElement('div');
+      heading.className = 'clocks-name';
+      heading.textContent = `Message: ${name}`;
+      row.append(heading, select);
+      rows.push(row);
+    });
+    soundsBox.hidden = clockNames(block).length === 0 || !rowsOf(block, 'messages').some(entry => asText(entry?.name));
+    soundsList.replaceChildren(...rows);
+  };
+
+  const renderChoices = async () => {
+    await renderClocks();
+    await renderSounds();
+  };
+
+  soundsButton.addEventListener('click', async () => {
+    soundsButton.disabled = true;
+    soundsStatus.textContent = 'Loading…';
+    try {
+      const [block] = await readBlocks();
+      sounds = await homebridge.request('/sounds', { clocks: rowsOf(block, 'clocks') });
+      const count = new Set(sounds.flatMap(item => item.sounds ?? [])).size;
+      const failed = sounds.filter(item => item.error).map(item => `${item.clock}: ${item.error}.`);
+      soundsStatus.textContent = [`${count} sounds found.`, ...failed].join(' ');
+      await renderSounds();
+    } catch (error) {
+      soundsStatus.textContent = `Error: ${error?.message || 'The sounds could not be read.'}`;
+    } finally {
+      soundsButton.disabled = false;
+    }
+  });
 
   const toggle = async (item, button) => {
     button.disabled = true;
@@ -244,13 +340,13 @@
   search.addEventListener('input', () => void render());
 
   // The form below has changed, for example the name of a clock.
-  homebridge.addEventListener('configChanged', () => void renderClocks().catch(() => undefined));
+  homebridge.addEventListener('configChanged', () => void renderChoices().catch(() => undefined));
 
   homebridge.addEventListener('ready', async () => {
     try {
       // Without this, the form stays empty when the plugin has not been set up yet.
       await homebridge.updatePluginConfig(await readBlocks());
-      await renderClocks();
+      await renderChoices();
     } catch (error) {
       setStatus(error?.message || 'The plugin settings could not be loaded.', true);
     }
