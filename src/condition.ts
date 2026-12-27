@@ -1,7 +1,11 @@
 import type { Reading } from './format.js';
 
 /** When a value is shown. "above" and "below" compare with the limit, in the unit that the clock shows. */
-export type Condition = { kind: 'active' | 'inactive' } | { kind: 'above' | 'below'; limit: number };
+export type Condition =
+  | { kind: 'active' }
+  | { kind: 'inactive' }
+  | { kind: 'above'; limit: number }
+  | { kind: 'below'; limit: number };
 
 /** HomeKit states that mean "something is up", for types where this is not simply every value except 0. */
 const ACTIVE_STATES: Record<string, number[]> = {
