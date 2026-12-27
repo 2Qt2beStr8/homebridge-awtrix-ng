@@ -206,7 +206,7 @@ export class HomeValues {
     this.services = services;
     this.readings.clear();
     this.store(services);
-    this.log.debug(`${this.bridges} bridges found, ${this.readings.size} of ${this.wanted.size} chosen values read.${missingText(this.missing().map(source => this.wanted.get(source) ?? source))}`);
+    this.log.debug(`HomeKit devices: ${this.readings.size} of ${this.wanted.size} chosen values read.${missingText(this.missing().map(source => this.wanted.get(source) ?? source))}`);
     if (services.length === 0) {
       return;
     }
