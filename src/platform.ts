@@ -11,7 +11,7 @@ import { ClockPages } from './pages.js';
 import { isQuiet } from './quiet-hours.js';
 import { PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
 import { HomeValues, createClient, readBridgeAccess } from './values.js';
-import type { Client } from './values.js';
+import type { Client, Log } from './values.js';
 
 const POLL_MS = 30_000;
 /** Changed values are collected and sent this often. A power value can change every second. */
@@ -53,12 +53,20 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
   private matter: MatterHome | undefined;
   private stopped = false;
 
+  private readonly log: Log;
+
   constructor(
-    private readonly log: Logging,
+    private readonly homebridgeLog: Logging,
     config: PlatformConfig,
     private readonly api: API,
   ) {
     this.settings = readSettings(config);
+    this.log = {
+      info: message => homebridgeLog.info(message),
+      warn: message => homebridgeLog.warn(message),
+      // Without the setting, the lines still appear in the debug mode of Homebridge.
+      debug: message => this.settings.debug ? homebridgeLog.info(`[debug] ${message}`) : homebridgeLog.debug(message),
+    };
     api.on('didFinishLaunching', () => this.start());
     api.on('shutdown', () => this.stop());
   }
@@ -85,7 +93,10 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
         settings,
         client,
         accessory: undefined,
-        pages: new ClockPages(client, values, staying, this.settings.format, message => this.log.warn(`${settings.name}: ${message}`)),
+        pages: new ClockPages(client, values, staying, this.settings.format, {
+          warn: message => this.log.warn(`${settings.name}: ${message}`),
+          debug: message => this.log.debug(`${settings.name}: ${message}`),
+        }),
         updatingPages: false,
         uptime: 0,
         confirmed: false,
@@ -154,7 +165,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
   /** The connection to the bridges of this Homebridge. */
   protected homeClient(): Client | undefined {
     const access = readBridgeAccess(this.api.user.configPath());
-    return access && createClient(access, this.log);
+    return access && createClient(access, { info: () => undefined, warn: () => undefined, debug: message => this.homebridgeLog.debug(message) });
   }
 
   private async updatePages(clock: Clock): Promise<void> {
@@ -241,6 +252,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     }
     clock.accessory?.update(info, mark);
     if (info.uptime < clock.uptime) {
+      this.log.debug(`${name}: the clock has restarted. Its pages are sent again.`);
       clock.pages.reset();
     }
     clock.uptime = info.uptime;

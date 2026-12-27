@@ -136,6 +136,11 @@ export async function searchServices(client: Client, bridges: number, waitMs = 1
   }
 }
 
+/** For the debug log. */
+export function missingText(names: string[]): string {
+  return names.length > 0 ? ` Missing: ${names.join(', ')}.` : '';
+}
+
 /** Keeps the chosen values up to date. */
 export class HomeValues {
   private readonly readings = new Map<string, Reading>();
@@ -201,6 +206,7 @@ export class HomeValues {
     this.services = services;
     this.readings.clear();
     this.store(services);
+    this.log.debug(`${this.bridges} bridges found, ${this.readings.size} of ${this.wanted.size} chosen values read.${missingText(this.missing().map(source => this.wanted.get(source) ?? source))}`);
     if (services.length === 0) {
       return;
     }

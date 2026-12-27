@@ -19,6 +19,7 @@ function setup(values: ValueSettings[], messages: MessageSettings[] = []) {
   const shown: [string, Page][] = [];
   const removed: string[] = [];
   const warnings: string[] = [];
+  const notes: string[] = [];
   const state: { error: Error | undefined } = { error: undefined };
   const client = {
     showPage: async (name: string, page: Page): Promise<void> => {
@@ -34,7 +35,7 @@ function setup(values: ValueSettings[], messages: MessageSettings[] = []) {
       removed.push(name);
     },
   };
-  return { shown, removed, warnings, state, pages: new ClockPages(client, values, messages, format, message => warnings.push(message)) };
+  return { shown, removed, notes, warnings, state, pages: new ClockPages(client, values, messages, format, { warn: message => warnings.push(message), debug: message => notes.push(message) }) };
 }
 
 test('sends a page when the value changes, and again before the clock removes it', async () => {
@@ -126,4 +127,16 @@ test('a message stays as a page until its switch is turned off', async () => {
   assert.equal(shown.length, 4);
   await pages.update(() => temperature(20), never, REPEAT_MS + 5_000);
   assert.deepEqual(removed, ['hb-laundry']);
+});
+
+test('the debug log says once why a page is shown or not', async () => {
+  const { notes, pages } = setup([value('Freezer', { condition: { kind: 'above', limit: 20 } })]);
+  await pages.update(() => undefined, never, 0);
+  await pages.update(() => temperature(18), never, 5_000);
+  await pages.update(() => temperature(18), never, 10_000);
+  await pages.update(() => temperature(21), never, 15_000);
+  await pages.update(() => temperature(21), never, 15_000 + REPEAT_MS);
+  assert.deepEqual(notes.map(line => line.replace(/ Homebridge has.*/, '')), [
+    'Value "Freezer" is not shown:', 'Value "Freezer" is not shown: "When to show it" does not apply (18°C).', 'Value "Freezer" is shown: 21°C',
+  ]);
 });

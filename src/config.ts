@@ -70,6 +70,8 @@ export interface Settings {
   quietHours: QuietHours | undefined;
   /** The Homebridge user for the values of Matter devices. */
   homebridgeLogin: { username: string; password: string } | undefined;
+  /** Write more to the log. */
+  debug: boolean;
   /** What is wrong in the settings, for the log. */
   problems: string[];
   /** False if an entry was left out. Then no accessory of this kind may be removed: a typing error must not cost rooms and automations. */
@@ -314,6 +316,7 @@ export function readSettings(config: PlatformConfig): Settings {
     format: { language: config['language'] === 'de' ? 'de' : 'en', fahrenheit: config['temperatureUnit'] === 'fahrenheit' },
     quietHours,
     homebridgeLogin: readLogin(config['homebridgeLogin']),
+    debug: config['debug'] === true,
     problems,
     clocksComplete: clocks.length === clockEntries.length,
     messagesComplete: messages.length === messageEntries.length,

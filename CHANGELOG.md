@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file.
 ## 1.1.0-beta.4
 
 - New: values and messages can be deleted at the top of the settings, next to the clocks. No need to scroll down.
+- New: **Debug logging** under **Advanced**. The log then shows which values were found, what is sent to the clocks, and why a page is not shown.
 
 ## 1.1.0-beta.3
 

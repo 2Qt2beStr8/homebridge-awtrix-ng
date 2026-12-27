@@ -1,6 +1,7 @@
-import type { API, CharacteristicValue, Logging, PlatformAccessory, Service } from 'homebridge';
+import type { API, CharacteristicValue, PlatformAccessory, Service } from 'homebridge';
 import type { ClockClient, DeviceInfo } from './client.js';
 import type { ClockSettings } from './config.js';
+import type { Log } from './values.js';
 
 const MAX_BRIGHTNESS = 255;
 /** HomeKit does not allow a light level of 0. */
@@ -29,7 +30,7 @@ export class ClockAccessory {
 
   constructor(
     private readonly api: API,
-    private readonly log: Logging,
+    private readonly log: Log,
     public readonly accessory: PlatformAccessory,
     private readonly settings: ClockSettings,
     private readonly client: ClockClient,
@@ -154,6 +155,7 @@ export class ClockAccessory {
 
   private async setPower(power: boolean): Promise<void> {
     await this.client.setPower(power);
+    this.log.debug(`${this.settings.name}: display turned ${power ? 'on' : 'off'}.`);
     this.power = power;
   }
 
@@ -165,6 +167,7 @@ export class ClockAccessory {
     }
     await this.client.setBrightness(fromPercent(percent), this.hasLightSensor);
     this.percent = percent;
+    this.log.debug(`${this.settings.name}: brightness set to ${percent}%.`);
   }
 
   private async command(run: () => Promise<void>): Promise<void> {

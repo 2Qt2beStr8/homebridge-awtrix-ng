@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Reading } from './format.js';
 import { isMatterService, matterValues } from './matter.js';
 import type { MatterService } from './matter.js';
+import { missingText } from './values.js';
 import type { Log } from './values.js';
 
 /** Homebridge hands out the values of Matter devices only through its web interface. */
@@ -260,6 +261,7 @@ export class MatterHome {
         return;
       }
       this.connection = connection;
+      this.log.debug('Matter devices: signed in to the web interface of Homebridge.');
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (error instanceof LoginError) {
@@ -282,14 +284,22 @@ export class MatterHome {
   private lost(): void {
     this.connection = undefined;
     this.readings.clear();
+    if (!this.stopped) {
+      this.log.debug('Matter devices: the connection to the web interface of Homebridge was closed. Trying again in a minute.');
+    }
     this.retry();
   }
 
   private store(services: MatterService[]): void {
+    const before = this.readings.size;
     for (const { source, reading } of services.flatMap(matterValues)) {
       if (this.wanted.has(source)) {
         this.readings.set(source, reading);
       }
+    }
+    if (this.readings.size !== before) {
+      const missing = [...this.wanted].filter(([source]) => !this.readings.has(source)).map(([, name]) => name);
+      this.log.debug(`Matter devices: ${this.readings.size} of ${this.wanted.size} chosen values read.${missingText(missing)}`);
     }
   }
 

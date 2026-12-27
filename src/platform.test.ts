@@ -480,3 +480,18 @@ test('removes pages that were deleted from the settings, also if the clock was o
   await new Promise(resolve => setTimeout(resolve, 20));
   assert.equal(clock.requests.length, length);
 });
+
+test('writes more to the log with the debug setting, but no password', async t => {
+  const { clock, home } = await setup(t);
+  clock.login = 'admin:top secret';
+  const clocks = [{ name: 'Kitchen', host: clock.host, username: 'admin', password: 'top secret' }];
+  for (const debug of [true, false]) {
+    home.lines.length = 0;
+    home.start({ clocks, debug, homebridgeLogin: { username: 'x', password: 'other secret' } });
+    await connected(home);
+    await home.write('Kitchen', 'Lightbulb', 'On', false);
+    assert.ok(home.lines.includes(`${debug ? 'info: [debug]' : 'debug:'} Kitchen: display turned off.`));
+    assert.doesNotMatch(home.lines.join(), /secret/);
+    home.stop();
+  }
+});

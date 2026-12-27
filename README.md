@@ -205,6 +205,7 @@ The settings page writes this for you. Example for `config.json`:
 | `language` | `en` | Words and decimal separator on the clock: `en` or `de` |
 | `temperatureUnit` | `celsius` | `celsius` or `fahrenheit`, for values on the clock |
 | `quietHours` | | Only important messages are shown in this time |
+| `debug` | `false` | Write more to the log, for example why a page is not shown |
 | `homebridgeLogin` | | `username` and `password` of a Homebridge user, only for values of Matter devices |
 
 Values are added with **Find devices**, because each one has a technical name.
@@ -238,6 +239,8 @@ Values are added with **Find devices**, because each one has a technical name.
 | `was not found in Homebridge` | The device is gone or was set up again. Remove the value and add it again. |
 
 "No Response" in the Home app means that the clock does not answer, for example because it has no power. The plugin tries again every 30 seconds and connects by itself. Homebridge does not have to be restarted.
+
+Is a value missing on the clock? Turn on **Debug logging** under **Advanced** and restart Homebridge. The log then says what was found and why a page is not shown.
 
 Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=bug-report.yml) or tell us about a [value that is missing or wrong](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=value-problem.yml).
 

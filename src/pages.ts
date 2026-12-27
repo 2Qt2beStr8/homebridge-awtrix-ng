@@ -6,6 +6,7 @@ import { valueText } from './format.js';
 import type { FormatOptions, Reading } from './format.js';
 import { iconFor, iconImage } from './icons.js';
 import { toMessagePage } from './message.js';
+import type { Log } from './values.js';
 
 /** A page that does not change is sent again this often. A clock forgets its pages when it restarts. */
 export const REPEAT_MS = 120_000;
@@ -49,6 +50,8 @@ export class ClockPages {
   private readonly hidden = new Set<string>();
   /** When the condition of a page was last met. */
   private readonly met = new Map<string, number>();
+  /** What the debug log says about a page. It is written when it changes. */
+  private readonly notes = new Map<string, string>();
   /** Pages from before a restart that are not in the settings any more. */
   private old: string[] = [];
 
@@ -57,7 +60,7 @@ export class ClockPages {
     private readonly values: ValueSettings[],
     private readonly messages: MessageSettings[],
     private readonly format: FormatOptions,
-    private readonly warn: (message: string) => void,
+    private readonly log: Pick<Log, 'warn' | 'debug'>,
   ) {}
 
   /** The names of all pages that this plugin has put on the clock, or can put there. */
@@ -82,10 +85,14 @@ export class ClockPages {
       if (!await this.hide(name)) {
         return;
       }
+      this.note(name, `Page ${name} was removed, because it is not in the settings any more.`);
     }
     this.old = [];
     for (const message of this.messages) {
       const page = isOn(message) ? toMessagePage(message, LIFETIME_MS) : 'hide';
+      if (page === 'hide') {
+        this.note(message.page, `Message "${message.name}" is not shown: its switch is off.`);
+      }
       if (!await this.apply(message.page, `Message "${message.name}"`, page, now)) {
         return;
       }
@@ -93,6 +100,11 @@ export class ClockPages {
     for (const value of this.values) {
       const reading = read(value.source);
       const page = reading && !this.isWanted(value, reading, now) ? 'hide' : toPage(value, reading, this.format);
+      if (page === undefined) {
+        this.note(value.page, `Value "${value.title}" is not shown: Homebridge has not reported it yet, or the device does not answer.`);
+      } else if (page === 'hide') {
+        this.note(value.page, `Value "${value.title}" is not shown: "When to show it" does not apply (${reading && valueText(reading, this.format)}).`);
+      }
       if (!await this.apply(value.page, `Value "${value.title}"`, page, now)) {
         return;
       }
@@ -112,6 +124,7 @@ export class ClockPages {
     this.sent.set(name, { text: page.text, icon: page.icon, at: now });
     try {
       await this.client.showPage(name, page);
+      this.note(name, `${label} is shown: ${page.text}`);
     } catch (error) {
       this.sent.delete(name);
       if (!(error instanceof ClockError) || error.kind !== 'refused') {
@@ -120,10 +133,17 @@ export class ClockPages {
       const problem = `${label} cannot be shown: ${error.message}.`;
       if (!this.reported.has(problem)) {
         this.reported.add(problem);
-        this.warn(problem);
+        this.log.warn(problem);
       }
     }
     return true;
+  }
+
+  private note(name: string, text: string): void {
+    if (this.notes.get(name) !== text) {
+      this.notes.set(name, text);
+      this.log.debug(text);
+    }
   }
 
   /** Without a value, the page is left alone. It disappears by itself after its lifetime. */

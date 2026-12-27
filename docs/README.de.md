@@ -164,6 +164,8 @@ Den Grenzwert (*Limit*) gibst du in der Einheit an, die die Uhr zeigt. Ist der W
 
 „Keine Antwort“ in der Home-App heißt, dass die Uhr nicht antwortet, zum Beispiel weil sie keinen Strom hat. Das Plugin versucht es alle 30 Sekunden erneut und verbindet sich von selbst. Homebridge muss dafür nicht neu gestartet werden.
 
+Fehlt ein Wert auf der Uhr? Schalte unter **Advanced** die Einstellung **Debug logging** ein und starte Homebridge neu. Im Log steht dann, was gefunden wurde und warum eine Seite nicht erscheint.
+
 **Fehler melden, Rückmeldung geben oder einen Wunsch äußern**
 
 - [Fehler melden](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=bug-report.yml)

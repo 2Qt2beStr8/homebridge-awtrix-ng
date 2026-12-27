@@ -908,6 +908,12 @@
             ]
           }
         ]
+      },
+      "debug": {
+        "title": "Debug logging",
+        "type": "boolean",
+        "default": false,
+        "description": "Shows in the log which values were found, what is sent to the clocks, and why a page is not shown. Passwords never appear there."
       }
     }
   },
@@ -1070,7 +1076,8 @@
       "expanded": false,
       "items": [
         "temperatureUnit",
-        "name"
+        "name",
+        "debug"
       ]
     }
   ],
