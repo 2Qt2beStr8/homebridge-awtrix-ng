@@ -56,6 +56,13 @@
     const blocks = await homebridge.getPluginConfig();
     const own = blocks.find(block => rowsOf(block, 'clocks').length > 0) ?? blocks[0] ?? { name: 'AWTRIX NG' };
     own.platform = PLATFORM;
+    // The time picker stays empty for "7:00". It needs "07:00".
+    for (const key of ['start', 'end']) {
+      const time = own.quietHours?.[key];
+      if (typeof time === 'string' && /^\d:\d\d$/.test(time.trim())) {
+        own.quietHours[key] = `0${time.trim()}`;
+      }
+    }
     const others = [];
     for (const block of blocks.filter(item => item !== own)) {
       if (rowsOf(block, 'clocks').length > 0) {

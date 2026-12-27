@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- The times of the quiet hours are now chosen with a time picker, so that a wrong time can no longer be entered.
+- A failed command is in the log only once until the clock answers again.
+
 ## 1.0.2
 
 - Fixed: switching a clock that has no power no longer slows down Homebridge. The Home app gets its answer after 2.5 seconds at the latest.

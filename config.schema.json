@@ -795,6 +795,7 @@
           "end": {
             "title": "Until",
             "type": "string",
+            "description": "Only important messages are shown in this time. Clear both times for no quiet hours.",
             "placeholder": "07:00",
             "pattern": "^$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$"
           }
