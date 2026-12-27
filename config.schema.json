@@ -849,21 +849,26 @@
       "title": "Clocks",
       "buttonText": "Add clock",
       "items": [
-        "clocks[].name",
-        "clocks[].host",
-        "clocks[].brightness",
-        "clocks[].sensors",
-        "clocks[].lightLevel",
         {
-          "type": "fieldset",
-          "title": "Login (optional)",
-          "expandable": true,
-          "expanded": false,
+          "type": "div",
           "items": [
-            "clocks[].username",
+            "clocks[].name",
+            "clocks[].host",
+            "clocks[].brightness",
+            "clocks[].sensors",
+            "clocks[].lightLevel",
             {
-              "key": "clocks[].password",
-              "type": "password"
+              "type": "fieldset",
+              "title": "Login (optional)",
+              "expandable": true,
+              "expanded": false,
+              "items": [
+                "clocks[].username",
+                {
+                  "key": "clocks[].password",
+                  "type": "password"
+                }
+              ]
             }
           ]
         }
@@ -875,36 +880,41 @@
       "title": "Values on the clock",
       "buttonText": "Add empty row",
       "items": [
-        "values[].title",
-        "values[].showLabel",
         {
-          "key": "values[].label",
-          "condition": {
-            "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].showLabel !== false;"
-          }
-        },
-        "values[].color",
-        {
-          "key": "values[].customColor",
-          "condition": {
-            "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].color === 'custom';"
-          }
-        },
-        "values[].icon",
-        {
-          "key": "values[].customIcon",
-          "condition": {
-            "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
-          }
-        },
-        "values[].clocks",
-        {
-          "type": "fieldset",
-          "title": "Technical name",
-          "expandable": true,
-          "expanded": false,
+          "type": "div",
           "items": [
-            "values[].source"
+            "values[].title",
+            "values[].showLabel",
+            {
+              "key": "values[].label",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].showLabel !== false;"
+              }
+            },
+            "values[].color",
+            {
+              "key": "values[].customColor",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].color === 'custom';"
+              }
+            },
+            "values[].icon",
+            {
+              "key": "values[].customIcon",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
+              }
+            },
+            "values[].clocks",
+            {
+              "type": "fieldset",
+              "title": "Technical name",
+              "expandable": true,
+              "expanded": false,
+              "items": [
+                "values[].source"
+              ]
+            }
           ]
         }
       ]
@@ -915,26 +925,31 @@
       "title": "Messages",
       "buttonText": "Add message",
       "items": [
-        "messages[].name",
-        "messages[].text",
-        "messages[].color",
         {
-          "key": "messages[].customColor",
-          "condition": {
-            "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].color === 'custom';"
-          }
-        },
-        "messages[].icon",
-        {
-          "key": "messages[].customIcon",
-          "condition": {
-            "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].icon === 'custom';"
-          }
-        },
-        "messages[].sound",
-        "messages[].duration",
-        "messages[].important",
-        "messages[].clocks"
+          "type": "div",
+          "items": [
+            "messages[].name",
+            "messages[].text",
+            "messages[].color",
+            {
+              "key": "messages[].customColor",
+              "condition": {
+                "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].color === 'custom';"
+              }
+            },
+            "messages[].icon",
+            {
+              "key": "messages[].customIcon",
+              "condition": {
+                "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].icon === 'custom';"
+              }
+            },
+            "messages[].sound",
+            "messages[].duration",
+            "messages[].important",
+            "messages[].clocks"
+          ]
+        }
       ]
     },
     "language",

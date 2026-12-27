@@ -161,3 +161,14 @@ test('shows the name in front of a value unless it is turned off', () => {
   assert.equal(label({ showLabel: true }), 'Kitchen');
   assert.equal(label({ showLabel: false }), undefined);
 });
+
+test('every list of the settings page has one wrapper, otherwise Homebridge spreads its fields over the entries', () => {
+  const { layout } = JSON.parse(readFileSync(new URL('../config.schema.json', import.meta.url), 'utf8')) as {
+    layout: (string | { type?: string; items?: { type?: string }[] })[];
+  };
+  const lists = layout.filter(item => typeof item !== 'string').filter(item => item.type === 'array');
+  assert.equal(lists.length, 3);
+  for (const list of lists) {
+    assert.deepEqual(list.items?.map(item => item.type), ['div']);
+  }
+});

@@ -2,8 +2,9 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 1.0.3
 
+- Fixed: in the settings, the first clock only showed its login, without name and IP address, and the login of the other clocks was missing. The first value was affected, too. If you have entered a login with an earlier version, check that it is at the right clock.
 - The times of the quiet hours are now chosen with a time picker, so that a wrong time can no longer be entered.
 - A failed command is in the log only once until the clock answers again.
 
