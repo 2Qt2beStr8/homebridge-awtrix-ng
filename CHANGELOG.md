@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.0-beta.2
+
+Beta. Values of Matter devices have been tested with a real Homebridge and a simulated clock, but not yet on a real clock. The other new features of 1.1.0 have been tested on a real clock.
+
+- New: values of devices that a plugin only offers over Matter, for example the power of an outlet. This needs the login of a Homebridge user, under "Matter devices" in the plugin settings. A user without administrator rights is enough.
+- "Find devices" now says so if Matter devices are missing from the list, and why.
+
 ## 1.1.0-beta.1
 
 Beta. The new features have been tested automatically with simulated clocks, but not yet on a real clock.

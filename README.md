@@ -50,7 +50,7 @@ These ideas are planned. There is no date, and plans can change.
 
 | Idea | What you get |
 | --- | --- |
-| **Matter values** | Values that a plugin only offers over Matter, for example the power of an outlet. |
+| **Clocks found by themselves** | No need to type the IP address. |
 
 **What do you miss?** [Tell us your wish](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml). The form takes a minute, and you are welcome to write in English or German. If your wish is [already there](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement), give it a 👍 so we can see what matters most.
 
@@ -135,6 +135,16 @@ The clock can show values of **all** your Homebridge plugins as pages between it
 
 A changed value arrives within about five seconds. If a value is no longer known, for example because its bridge has stopped, the page disappears after five minutes instead of showing an old value. The same happens when you remove a value from the settings.
 
+### Matter devices
+
+Some plugins offer their devices over Matter instead of HomeKit, for example outlets with a power meter. Homebridge only hands out their values through its web interface, so the plugin needs a login there:
+
+1. In the Homebridge UI, open **User Accounts** and add a user just for this plugin, **without** administrator rights and without two-factor authentication.
+2. In the plugin settings, open **Matter devices** and enter this user name and password.
+3. Tap **Find devices**. The Matter devices are now in the list, too.
+
+If your Homebridge UI has no login at all, you do not have to enter anything. Without Matter devices, leave the fields empty.
+
 ### Pages only when they matter
 
 With **When to show it**, a page only appears when it is needed. It comes and goes by itself, within about five seconds.
@@ -195,6 +205,7 @@ The settings page writes this for you. Example for `config.json`:
 | `language` | `en` | Words and decimal separator on the clock: `en` or `de` |
 | `temperatureUnit` | `celsius` | `celsius` or `fahrenheit`, for values on the clock |
 | `quietHours` | | Only important messages are shown in this time |
+| `homebridgeLogin` | | `username` and `password` of a Homebridge user, only for values of Matter devices |
 
 Values are added with **Find devices**, because each one has a technical name.
 
@@ -211,7 +222,8 @@ Values are added with **Find devices**, because each one has a technical name.
 
 - The plugin only talks to your clocks and to your own Homebridge. It sends nothing to the internet and collects no data.
 - **Values on the clock** need the setting **Enable UI Accessory Control**, also called insecure mode. With it, anyone in your network who knows the PIN of your Homebridge can control its devices. In most home networks this is fine, but do not use it if strangers are in your network. All other features work without it.
-- The login of a clock is stored in the `config.json` of Homebridge. Do not share your backups.
+- **Matter devices** need the login of a Homebridge user. Create one without administrator rights just for this plugin. The plugin only uses it on your own Homebridge and only to read values.
+- The login of a clock and of the Homebridge user are stored in the `config.json` of Homebridge. Do not share your backups.
 
 ## Troubleshooting
 
@@ -222,6 +234,7 @@ Values are added with **Find devices**, because each one has a technical name.
 | `it asks for a user name and password` | Enter the login of the clock in the plugin settings. |
 | `the display is off` | The message was left out on purpose. Turn on **Important** if it should be shown anyway. |
 | `No values can be read from Homebridge` | Turn on **Enable UI Accessory Control**, see [Values on the clock](#values-on-the-clock). In Docker, use the `host` network mode. |
+| `The values of Matter devices cannot be read` | The rest of the line says why. See [Matter devices](#matter-devices). |
 | `was not found in Homebridge` | The device is gone or was set up again. Remove the value and add it again. |
 
 "No Response" in the Home app means that the clock does not answer, for example because it has no power. The plugin tries again every 30 seconds and connects by itself. Homebridge does not have to be restarted.
@@ -231,7 +244,7 @@ Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/i
 ## Known limitations
 
 - Devices that are connected to Apple Home directly, not through Homebridge, cannot be read. You can still use them in automations that send a message.
-- Values that a plugin only offers over Matter are not available yet.
+- Values of Matter devices are not available while the web interface of Homebridge uses HTTPS.
 - A few plugins use value types of their own that are not generally known. They do not appear in the list.
 - Own icons and sounds must be stored on the clock. The plugin does not upload them.
 
@@ -246,7 +259,7 @@ Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/i
 | Values of another plugin on a real clock | Text with a fitting icon, choice of the clocks, with and without the name. Tested with a FRITZ!DECT 440 |
 | Sounds, important messages and quiet hours on a TC001 and a TC002 | Yes |
 | Light level and login of a TC001 | Yes |
-| Pages only when they matter (limit), messages that stay, choice of a sound, on a real clock | Yes |
+| Pages only when they matter (all choices), messages that stay, choice of a sound, on a real clock | Yes |
 | Clock without power | Connects by itself when it is plugged in again |
 
 Does it work with your clock, too? [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).

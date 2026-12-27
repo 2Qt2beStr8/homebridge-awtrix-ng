@@ -15,12 +15,13 @@ Hier steht, wohin sich AWTRIX NG für Homebridge entwickeln soll. Die Reihenfolg
 | **Stabile Version 1.0.0** | Fertig | Mit Auswahl der Uhren für jeden Wert und jede Meldung. |
 | **Seiten nur bei Bedarf** | Im Test | Einen Wert nur zeigen, wenn eine Bedingung erfüllt ist. Kommt mit 1.1.0. |
 | **Meldungen, die bleiben** | Im Test | So lange, wie ihr Schalter eingeschaltet ist. Kommt mit 1.1.0. |
+| **Matter-Werte** | Im Test | Werte, die ein Plugin nur über Matter anbietet, zum Beispiel die Leistung einer Steckdose. Kommt mit 1.1.0. |
 
 ## Ideen für später
 
 | Thema | Worum es geht |
 | --- | --- |
-| **Matter-Werte** | Werte, die ein Plugin nur über Matter anbietet, zum Beispiel die Leistung einer Steckdose. Homebridge gibt sie nur über seine Weboberfläche heraus, deshalb braucht es dafür einen Login. |
+| **Uhren von selbst finden** | Die IP-Adresse muss nicht mehr eingetippt werden. |
 
 Fehlt dir etwas? [Schreib uns deinen Wunsch](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml), gerne auf Deutsch.
 

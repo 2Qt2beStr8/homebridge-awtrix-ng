@@ -42,7 +42,7 @@ Diese Ideen sind geplant. Einen Termin gibt es nicht, und Pläne können sich ä
 
 | Idee | Was du davon hast |
 | --- | --- |
-| **Matter-Werte** | Werte, die ein Plugin nur über Matter anbietet, zum Beispiel die Leistung einer Steckdose. |
+| **Uhren von selbst finden** | Du musst die IP-Adresse nicht mehr eintippen. |
 
 **Was fehlt dir?** [Schreib uns deinen Wunsch](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=feature-request.yml), gerne auf Deutsch. Das Formular dauert eine Minute. Gibt es deinen Wunsch [schon](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aenhancement)? Dann gib ihm einen 👍, damit wir sehen, was am wichtigsten ist.
 
@@ -97,6 +97,16 @@ Die Uhr kann Werte **aller** deiner Homebridge-Plugins als Seiten zwischen ihren
 
 Ein geänderter Wert ist nach etwa fünf Sekunden auf der Uhr. Ist ein Wert nicht mehr bekannt, zum Beispiel weil seine Bridge gestoppt wurde, verschwindet die Seite nach fünf Minuten, statt einen alten Wert zu zeigen. Dasselbe passiert, wenn du einen Wert aus den Einstellungen entfernst.
 
+### Matter-Geräte
+
+Manche Plugins bieten ihre Geräte über Matter statt über HomeKit an, zum Beispiel Steckdosen mit Leistungsmessung. Homebridge gibt deren Werte nur über seine Weboberfläche heraus. Deshalb braucht das Plugin dort einen Login:
+
+1. Öffne in der Homebridge-Oberfläche die Seite **Benutzerkonten** und lege einen eigenen Benutzer für das Plugin an, **ohne** Administratorrechte und ohne Zwei-Faktor-Anmeldung.
+2. Öffne in den Einstellungen des Plugins **Matter devices** und trage Benutzername und Passwort ein.
+3. Tippe auf **Find devices**. Jetzt stehen auch die Matter-Geräte in der Liste.
+
+Hat deine Homebridge-Oberfläche gar keinen Login, musst du nichts eintragen. Ohne Matter-Geräte lässt du die Felder leer. Benutzt die Homebridge-Oberfläche HTTPS, sind Matter-Werte noch nicht möglich.
+
 ### Seiten nur bei Bedarf
 
 Mit **When to show it** erscheint eine Seite nur, wenn du sie brauchst. Sie kommt und geht von selbst, innerhalb von etwa fünf Sekunden.
@@ -137,7 +147,8 @@ Den Grenzwert (*Limit*) gibst du in der Einheit an, die die Uhr zeigt. Ist der W
 
 - Das Plugin spricht nur mit deinen Uhren und mit deinem eigenen Homebridge. Es schickt nichts ins Internet und sammelt keine Daten.
 - **Werte auf der Uhr** brauchen die Einstellung **Gerätesteuerung über UI aktivieren**, auch „Insecure Mode“ genannt. Damit kann jeder in deinem Netzwerk, der die PIN deiner Homebridge kennt, ihre Geräte steuern. In den meisten Heimnetzen ist das in Ordnung. Benutze es aber nicht, wenn Fremde in deinem Netzwerk sind. Alle anderen Funktionen laufen ohne diese Einstellung.
-- Der Login einer Uhr steht in der `config.json` von Homebridge. Gib deine Sicherungen deshalb nicht weiter.
+- **Matter-Geräte** brauchen den Login eines Homebridge-Benutzers. Lege dafür einen eigenen ohne Administratorrechte an. Das Plugin benutzt ihn nur bei deinem eigenen Homebridge und nur zum Lesen von Werten.
+- Der Login einer Uhr und der des Homebridge-Benutzers stehen in der `config.json` von Homebridge. Gib deine Sicherungen deshalb nicht weiter.
 
 ## Hilfe bei Problemen
 
@@ -148,6 +159,7 @@ Den Grenzwert (*Limit*) gibst du in der Einheit an, die die Uhr zeigt. Ist der W
 | `it asks for a user name and password` | Login der Uhr in den Plugin-Einstellungen eintragen. |
 | `the display is off` | Die Meldung wurde absichtlich ausgelassen. Soll sie trotzdem kommen, *Important* einschalten. |
 | `No values can be read from Homebridge` | **Gerätesteuerung über UI** einschalten, siehe [Werte auf der Uhr](#werte-auf-der-uhr). In Docker den Netzwerkmodus `host` benutzen. |
+| `The values of Matter devices cannot be read` | Der Rest der Zeile nennt den Grund. Siehe [Matter-Geräte](#matter-geräte). |
 | `was not found in Homebridge` | Das Gerät ist weg oder wurde neu eingerichtet. Den Wert entfernen und neu hinzufügen. |
 
 „Keine Antwort“ in der Home-App heißt, dass die Uhr nicht antwortet, zum Beispiel weil sie keinen Strom hat. Das Plugin versucht es alle 30 Sekunden erneut und verbindet sich von selbst. Homebridge muss dafür nicht neu gestartet werden.
@@ -172,7 +184,7 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Werte eines anderen Plugins an einer echten Uhr | Text mit passendem Icon, Auswahl der Uhren, mit und ohne Namen. Getestet mit einem FRITZ!DECT 440 |
 | Töne, wichtige Meldungen und Nachtruhe an TC001 und TC002 | Ja |
 | Umgebungslicht und Login einer TC001 | Ja |
-| Seiten nur bei Bedarf (Grenzwert), Meldungen, die bleiben, und Auswahl eines Tons, an einer echten Uhr | Ja |
+| Seiten nur bei Bedarf (alle Arten), Meldungen, die bleiben, und Auswahl eines Tons, an einer echten Uhr | Ja |
 | Uhr ohne Strom | Verbindet sich nach dem Einstecken von selbst |
 
 Läuft das Plugin auch mit deiner Uhr? [Schreib uns, was bei dir funktioniert](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
