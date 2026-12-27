@@ -1,8 +1,10 @@
 import { HomebridgePluginUiServer, RequestError } from '@homebridge/plugin-ui-utils';
 import { ClockClient } from '../dist/client.js';
-import { readSettings } from '../dist/config.js';
+import { readLogin, readSettings } from '../dist/config.js';
 import { valueText } from '../dist/format.js';
 import { iconFor, iconImage } from '../dist/icons.js';
+import { LOGIN_HELP, readUiAccess, searchMatter } from '../dist/homebridge-ui.js';
+import { matterValues } from '../dist/matter.js';
 import { INSECURE_MODE_HELP, createClient, listValues, readBridgeAccess, searchServices } from '../dist/values.js';
 
 const quietLog = { debug() {}, info() {}, warn() {} };
@@ -33,18 +35,39 @@ class AwtrixUiServer extends HomebridgePluginUiServer {
     if (!access) {
       throw new RequestError('The settings of the Homebridge bridge were not found.', { status: 500 });
     }
-    const { found, services } = await searchServices(createClient(access, quietLog), access.usernames.length);
+    const [{ found, services }, matter] = await Promise.all([
+      searchServices(createClient(access, quietLog), access.usernames.length),
+      this.matter(readLogin(payload?.homebridgeLogin)),
+    ]);
     if (found === 0) {
       throw new RequestError(`Homebridge did not allow the plugin to read the devices. ${INSECURE_MODE_HELP}`, { status: 502 });
     }
     const format = { language: payload?.language === 'de' ? 'de' : 'en', fahrenheit: payload?.temperatureUnit === 'fahrenheit' };
-    return listValues(services).map(({ source, device, value, reading }) => ({
+    const values = [...listValues(services), ...matter.values]
+      .sort((a, b) => a.device.localeCompare(b.device) || a.value.localeCompare(b.value));
+    return { note: matter.note, values: values.map(({ source, device, value, reading }) => ({
       source,
       device,
       value,
       text: valueText(reading, format) ?? 'no value',
       icon: iconImage(iconFor(reading)),
-    }));
+    })) };
+  }
+
+  /** The values of devices that are only available over Matter, or a note why they are missing. */
+  async matter(login) {
+    const access = readUiAccess(this.homebridgeConfigPath);
+    if (!access?.matter) {
+      return { values: [] };
+    }
+    if (!access.open && !login) {
+      return { values: [], note: `Devices that a plugin offers over Matter are not in the list. ${LOGIN_HELP}` };
+    }
+    try {
+      return { values: (await searchMatter(access, login)).flatMap(matterValues) };
+    } catch (error) {
+      return { values: [], note: `The Matter devices could not be read. ${error instanceof Error ? error.message : String(error)}` };
+    }
   }
 }
 

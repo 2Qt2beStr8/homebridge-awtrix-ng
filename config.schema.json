@@ -854,6 +854,22 @@
           }
         }
       },
+      "homebridgeLogin": {
+        "title": "Matter devices",
+        "type": "object",
+        "properties": {
+          "username": {
+            "title": "Homebridge user name",
+            "type": "string",
+            "description": "Only needed for values of devices that a plugin offers over Matter. Create a user of its own for this in the Homebridge UI, without administrator rights and without two-factor authentication."
+          },
+          "password": {
+            "title": "Homebridge password",
+            "type": "string",
+            "description": "It is stored in the config.json of Homebridge."
+          }
+        }
+      },
       "language": {
         "title": "Language on the clock",
         "type": "string",
@@ -1031,6 +1047,19 @@
         {
           "key": "quietHours.end",
           "type": "time"
+        }
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Matter devices",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "homebridgeLogin.username",
+        {
+          "key": "homebridgeLogin.password",
+          "type": "password"
         }
       ]
     },

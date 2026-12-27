@@ -324,12 +324,17 @@
 
   loadButton.addEventListener('click', async () => {
     loadButton.disabled = true;
-    setStatus('Searching. This takes up to 15 seconds…');
+    setStatus('Searching. This takes up to 30 seconds…');
     try {
       const [block] = await readBlocks();
-      values = await homebridge.request('/values', { language: block.language, temperatureUnit: block.temperatureUnit });
+      const answer = await homebridge.request('/values', {
+        language: block.language,
+        temperatureUnit: block.temperatureUnit,
+        homebridgeLogin: block.homebridgeLogin,
+      });
+      values = answer.values;
       box.hidden = false;
-      setStatus(`${values.length} values found.`);
+      setStatus([`${values.length} values found.`, answer.note].filter(Boolean).join(' '));
       await render();
     } catch (error) {
       setStatus(error?.message || 'The devices could not be read.', true);

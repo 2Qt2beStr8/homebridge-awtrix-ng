@@ -4,6 +4,8 @@ import type { DeviceInfo } from './client.js';
 import { ClockAccessory } from './clock.js';
 import { readSettings } from './config.js';
 import type { Address, ClockSettings, MessageSettings, Settings } from './config.js';
+import { MatterHome, readUiAccess } from './homebridge-ui.js';
+import { MATTER_PREFIX } from './matter.js';
 import { MessageSwitch, toNotification } from './message.js';
 import { ClockPages } from './pages.js';
 import { isQuiet } from './quiet-hours.js';
@@ -48,6 +50,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
   private timer: NodeJS.Timeout | undefined;
   private pagesTimer: NodeJS.Timeout | undefined;
   private values: HomeValues | undefined;
+  private matter: MatterHome | undefined;
   private stopped = false;
 
   constructor(
@@ -98,7 +101,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     if (this.clocks.length > 0) {
       this.timer = setInterval(() => this.clocks.forEach(clock => void this.poll(clock)), POLL_MS);
       this.startValues();
-      if (this.values || this.settings.messages.some(message => message.stay)) {
+      if (this.values || this.matter || this.settings.messages.some(message => message.stay)) {
         this.pagesTimer = setInterval(() => this.updateAllPages(), PAGES_MS);
       }
     }
@@ -109,7 +112,12 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
   }
 
   private startValues(): void {
-    if (this.settings.values.length === 0) {
+    const isMatter = (source: string): boolean => source.startsWith(MATTER_PREFIX);
+    const wanted = (matter: boolean): Map<string, string> => new Map(
+      this.settings.values.filter(value => isMatter(value.source) === matter).map(value => [value.source, value.title]),
+    );
+    this.startMatter(wanted(true));
+    if (wanted(false).size === 0) {
       return;
     }
     const client = this.homeClient();
@@ -117,9 +125,22 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
       this.log.warn('The values cannot be read: the settings of the Homebridge bridge were not found.');
       return;
     }
-    const values = new HomeValues(client, new Map(this.settings.values.map(value => [value.source, value.title])), this.log);
+    const values = new HomeValues(client, wanted(false), this.log);
     this.values = values;
     values.start();
+  }
+
+  private startMatter(wanted: Map<string, string>): void {
+    if (wanted.size === 0) {
+      return;
+    }
+    const access = readUiAccess(this.api.user.configPath());
+    if (!access) {
+      this.log.warn('The values of Matter devices cannot be read: the settings of the Homebridge UI were not found.');
+      return;
+    }
+    this.matter = new MatterHome(access, this.settings.homebridgeLogin, wanted, this.log);
+    this.matter.start();
   }
 
   /** The connection to the bridges of this Homebridge. */
@@ -133,7 +154,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
       return;
     }
     clock.updatingPages = true;
-    await clock.pages.update(source => this.values?.get(source), message => this.switches.some(item => item.message === message && item.isOn));
+    await clock.pages.update(source => this.values?.get(source) ?? this.matter?.get(source), message => this.switches.some(item => item.message === message && item.isOn));
     clock.updatingPages = false;
   }
 
@@ -142,6 +163,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
     clearInterval(this.timer);
     clearInterval(this.pagesTimer);
     this.values?.stop();
+    this.matter?.stop();
     this.switches.forEach(item => item.stop());
   }
 

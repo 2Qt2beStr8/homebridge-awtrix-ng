@@ -68,6 +68,8 @@ export interface Settings {
   values: ValueSettings[];
   format: FormatOptions;
   quietHours: QuietHours | undefined;
+  /** The Homebridge user for the values of Matter devices. */
+  homebridgeLogin: { username: string; password: string } | undefined;
   /** What is wrong in the settings, for the log. */
   problems: string[];
   /** False if an entry was left out. Then no accessory of this kind may be removed: a typing error must not cost rooms and automations. */
@@ -153,6 +155,13 @@ function isFilled(entry: Record<string, unknown>, keys: string[]): boolean {
   return keys.some(key => text(entry[key]) !== undefined);
 }
 
+/** User name and password. Undefined without a user name. */
+export function readLogin(value: unknown): { username: string; password: string } | undefined {
+  const entry = record(value);
+  const username = text(entry['username']);
+  return username ? { username, password: typeof entry['password'] === 'string' ? entry['password'] : '' } : undefined;
+}
+
 export function readSettings(config: PlatformConfig): Settings {
   const problems: string[] = [];
 
@@ -207,11 +216,10 @@ export function readSettings(config: PlatformConfig): Settings {
     } else if (!address) {
       problems.push(`${label}: ${host ? `"${host}" is not a valid address` : 'the IP address is missing'}. Example: 192.168.1.20`);
     } else {
-      const username = text(entry['username']);
       clocks.push({
         name,
         address,
-        login: username ? { username, password: typeof entry['password'] === 'string' ? entry['password'] : '' } : undefined,
+        login: readLogin(entry),
         brightness: entry['brightness'] !== false,
         sensors: entry['sensors'] !== false,
         lightLevel: entry['lightLevel'] === true,
@@ -305,6 +313,7 @@ export function readSettings(config: PlatformConfig): Settings {
     values,
     format: { language: config['language'] === 'de' ? 'de' : 'en', fahrenheit: config['temperatureUnit'] === 'fahrenheit' },
     quietHours,
+    homebridgeLogin: readLogin(config['homebridgeLogin']),
     problems,
     clocksComplete: clocks.length === clockEntries.length,
     messagesComplete: messages.length === messageEntries.length,
