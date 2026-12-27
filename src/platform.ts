@@ -229,7 +229,10 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
         return;
       }
     }
-    this.report(clock, `${name} (${addressText(address)}): ${describe(error)}.`);
+    const next = error instanceof ClockError && error.kind === 'offline'
+      ? ` The plugin tries again every ${POLL_MS / 1_000} seconds and connects by itself.`
+      : '';
+    this.report(clock, `${name} (${addressText(address)}): ${describe(error)}.${next}`);
   }
 
   /** Writes a problem to the log once, not every 30 seconds. */
@@ -272,7 +275,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
   }
 
   private handler(clock: Clock, accessory: PlatformAccessory): ClockAccessory {
-    return new ClockAccessory(this.api, this.log, accessory, clock.settings, clock.client);
+    return new ClockAccessory(this.api, this.log, accessory, clock.settings, clock.client, () => void this.poll(clock));
   }
 
   /** The accessory from the cache, or a new one. */

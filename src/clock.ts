@@ -31,6 +31,8 @@ export class ClockAccessory {
     public readonly accessory: PlatformAccessory,
     private readonly settings: ClockSettings,
     private readonly client: ClockClient,
+    /** Is called when a clock that was unreachable has carried out a command. */
+    private readonly onAnswer: () => void,
   ) {
     const { Service, Characteristic } = api.hap;
     this.light = accessory.getService(Service.Lightbulb) ?? accessory.addService(Service.Lightbulb, settings.name);
@@ -166,6 +168,9 @@ export class ClockAccessory {
     this.commands += 1;
     try {
       await run();
+      if (!this.reachable) {
+        this.onAnswer();
+      }
     } catch (error) {
       this.log.warn(`${this.settings.name}: the command failed: ${error instanceof Error ? error.message : String(error)}.`);
       throw this.noResponse();

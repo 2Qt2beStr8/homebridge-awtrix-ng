@@ -96,3 +96,22 @@ test('sends one request at a time', async t => {
   assert.equal(most, 1);
   assert.deepEqual(clock.requests.map(item => item.method), ['GET', 'PATCH', 'GET', 'POST']);
 });
+
+test('a command does not wait long for a silent clock, and is not sent later', async t => {
+  const clock = await FakeClock.start();
+  t.after(() => clock.stop());
+  let silent = true;
+  clock.before = () => silent ? new Promise(() => undefined) : Promise.resolve();
+  const client = new ClockClient({ host: '127.0.0.1', port: clock.port }, undefined, 400, 100);
+  const poll = assert.rejects(client.device(), isKind('offline', /^no answer$/));
+  const start = performance.now();
+  // The command waits behind the request that gets no answer.
+  await assert.rejects(client.setPower(false), isKind('offline', /^no answer$/));
+  assert.ok(performance.now() - start < 300);
+  silent = false;
+  await poll;
+  await client.device();
+  assert.deepEqual(clock.sent('PATCH', '/api/v1/display'), []);
+  await client.setPower(false);
+  assert.equal(clock.power, false);
+});

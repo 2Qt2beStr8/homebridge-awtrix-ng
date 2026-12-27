@@ -367,3 +367,27 @@ test('explains missing bridge settings', async t => {
   home.start({ clocks: [{ name: 'Kitchen', host: clock.host }], values: [{ title: 'Door', source: 'x/1/8/On' }] });
   assert.ok(home.lines.some(line => line.includes('the settings of the Homebridge bridge were not found')));
 });
+
+for (const [how, reconnect] of [
+  ['by itself', async (_home: FakeHomebridge, tick: () => void) => tick()],
+  ['at once after a command', async (home: FakeHomebridge) => home.write('Kitchen', 'Lightbulb', 'On', false)],
+] as const) {
+  test(`a clock that is plugged in later connects ${how}`, async t => {
+    t.mock.timers.enable({ apis: ['setInterval'] });
+    const { clock, home } = await setup(t);
+    const config = { clocks: [{ name: 'Kitchen', host: clock.host }] };
+    home.start(config);
+    await connected(home);
+    home.stop();
+    const { port } = clock;
+    await clock.stop();
+
+    home.lines.length = 0;
+    home.start(config);
+    await until(() => home.lines.some(line => /^warn: Kitchen .*tries again every 30 seconds/.test(line)), 'the failure is reported');
+    await clock.listen(port);
+    await reconnect(home, () => t.mock.timers.tick(30_000));
+    await connected(home);
+    assert.equal(await home.read('Kitchen', 'Lightbulb', 'On'), clock.power);
+  });
+}

@@ -52,6 +52,8 @@ export interface Page {
 }
 
 const TIMEOUT_MS = 4_000;
+/** Homebridge reports a plugin as slow when a command takes 3 seconds. */
+const COMMAND_LIMIT_MS = 2_500;
 const MAX_ANSWER_BYTES = 262_144;
 
 function parse(body: string): Record<string, unknown> | undefined {
@@ -87,6 +89,7 @@ export class ClockClient {
     private readonly address: Address,
     private readonly login?: { username: string; password: string },
     private readonly timeoutMs = TIMEOUT_MS,
+    private readonly commandLimitMs = COMMAND_LIMIT_MS,
   ) {}
 
   async device(): Promise<DeviceInfo> {
@@ -115,12 +118,12 @@ export class ClockClient {
   }
 
   async setPower(power: boolean): Promise<void> {
-    await this.send('PATCH', '/api/v1/display', { power });
+    await this.command('/api/v1/display', { power });
   }
 
   /** While auto-brightness is on, a clock with a light sensor ignores the brightness. So it has to be turned off. */
   async setBrightness(brightness: number, hasLightSensor: boolean): Promise<void> {
-    await this.send('PATCH', '/api/v1/settings', hasLightSensor ? { autoBrightness: false, brightness } : { brightness });
+    await this.command('/api/v1/settings', hasLightSensor ? { autoBrightness: false, brightness } : { brightness });
   }
 
   async notify(notification: Notification): Promise<void> {
@@ -141,14 +144,31 @@ export class ClockClient {
     }
   }
 
-  private send(method: string, path: string, body?: object): Promise<Record<string, unknown>> {
-    const result = this.last.then(() => this.exchange(method, path, body));
+  /**
+   * A change that somebody waits for in the Home app. The limit includes the wait for earlier requests.
+   * After it, the change is not sent any more, so that nothing happens that was already reported as failed.
+   */
+  private command(path: string, body: object): Promise<Record<string, unknown>> {
+    const limit = AbortSignal.timeout(this.commandLimitMs);
+    const tooLate = new Promise<never>((_resolve, reject) => {
+      limit.addEventListener('abort', () => reject(new ClockError('offline', 'no answer')), { once: true });
+    });
+    return Promise.race([this.send('PATCH', path, body, limit), tooLate]);
+  }
+
+  private send(method: string, path: string, body?: object, limit?: AbortSignal): Promise<Record<string, unknown>> {
+    const result = this.last.then(() => this.exchange(method, path, body, limit));
     this.last = result.catch(() => undefined);
     return result;
   }
 
-  private exchange(method: string, path: string, body?: object): Promise<Record<string, unknown>> {
+  private exchange(method: string, path: string, body?: object, limit?: AbortSignal): Promise<Record<string, unknown>> {
     return new Promise((resolve, reject) => {
+      if (limit?.aborted) {
+        reject(new ClockError('offline', 'no answer'));
+        return;
+      }
+      const timeout = AbortSignal.timeout(this.timeoutMs);
       const payload = body ? Buffer.from(JSON.stringify(body)) : undefined;
       const headers: Record<string, string | number> = { Accept: 'application/json' };
       if (payload) {
@@ -170,7 +190,7 @@ export class ClockClient {
         headers,
         // A new connection for every request: a clock closes idle connections without notice.
         agent: false,
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: limit ? AbortSignal.any([timeout, limit]) : timeout,
       }, response => {
         const chunks: Buffer[] = [];
         let size = 0;

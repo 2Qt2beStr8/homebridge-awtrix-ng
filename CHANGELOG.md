@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.0.2
+
+- Fixed: switching a clock that has no power no longer slows down Homebridge. The Home app gets its answer after 2.5 seconds at the latest.
+- A clock that is plugged in later connects by itself within about 30 seconds. The log now says so. If you switch it in the Home app, it connects at once.
+
 ## 1.0.1
 
 Fixes the settings page. Tested in the real Homebridge UI.

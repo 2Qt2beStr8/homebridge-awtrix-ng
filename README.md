@@ -211,7 +211,7 @@ Values are added with **Find devices**, because each one has a technical name.
 | `No values can be read from Homebridge` | Turn on **Enable UI Accessory Control**, see [Values on the clock](#values-on-the-clock). In Docker, use the `host` network mode. |
 | `was not found in Homebridge` | The device is gone or was set up again. Remove the value and add it again. |
 
-"No Response" in the Home app means that the clock did not answer twice in a row. It recovers by itself.
+"No Response" in the Home app means that the clock does not answer, for example because it has no power. The plugin tries again every 30 seconds and connects by itself. Homebridge does not have to be restarted.
 
 Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=bug-report.yml) or tell us about a [value that is missing or wrong](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=value-problem.yml).
 

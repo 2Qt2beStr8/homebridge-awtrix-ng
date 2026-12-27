@@ -137,7 +137,7 @@ Ein geänderter Wert ist nach etwa fünf Sekunden auf der Uhr. Ist ein Wert nich
 | `No values can be read from Homebridge` | **Gerätesteuerung über UI** einschalten, siehe [Werte auf der Uhr](#werte-auf-der-uhr). In Docker den Netzwerkmodus `host` benutzen. |
 | `was not found in Homebridge` | Das Gerät ist weg oder wurde neu eingerichtet. Den Wert entfernen und neu hinzufügen. |
 
-„Keine Antwort“ in der Home-App heißt, dass die Uhr zweimal nacheinander nicht geantwortet hat. Das gibt sich von selbst, sobald sie wieder erreichbar ist.
+„Keine Antwort“ in der Home-App heißt, dass die Uhr nicht antwortet, zum Beispiel weil sie keinen Strom hat. Das Plugin versucht es alle 30 Sekunden erneut und verbindet sich von selbst. Homebridge muss dafür nicht neu gestartet werden.
 
 **Fehler melden, Rückmeldung geben oder einen Wunsch äußern**
 
