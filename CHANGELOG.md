@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.0-beta.4
+
+- New: values and messages can be deleted at the top of the settings, next to the clocks. No need to scroll down.
+
 ## 1.1.0-beta.3
 
 - Fixed: a value or a message that stays was still shown for up to five minutes after it had been deleted from the settings. It now disappears within seconds after the restart.

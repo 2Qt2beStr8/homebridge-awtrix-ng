@@ -5,11 +5,12 @@
   .values-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .values-row .btn { min-width: 5.5rem; min-height: 2.75rem; margin: 0; }
   #values-status:empty { display: none; }
-  #sounds-status:empty { display: none; }
+  #clocks-status:empty, #sounds-status:empty { display: none; }
   .clocks-row { padding: 0.5rem 0; border-top: 1px solid rgba(128, 128, 128, 0.35); }
   .clocks-name { font-weight: 600; overflow-wrap: anywhere; }
   .clocks-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
   .sounds-select { width: 100%; min-height: 2.75rem; margin-top: 0.4rem; font-size: 16px; }
+  .clocks-buttons .clocks-delete { margin-left: auto; }
   .clocks-buttons .btn { min-height: 2.75rem; margin: 0; overflow-wrap: anywhere; }
 </style>
 
@@ -22,8 +23,9 @@
   <div id="values-list"></div>
 </div>
 <div id="clocks-box" class="mt-3" hidden>
-  <h5>Choose the clocks</h5>
-  <p>Tap the clocks on which a value or a message is shown. A check mark (✓) means it is shown there.</p>
+  <h5 id="clocks-title"></h5>
+  <p id="clocks-help">Tap the clocks on which a value or a message is shown. A check mark (✓) means it is shown there.</p>
+  <p id="clocks-status" role="status" aria-live="polite"></p>
   <div id="clocks-list"></div>
 </div>
 <div id="sounds-box" class="mt-3" hidden>
@@ -47,6 +49,7 @@
   const list = document.getElementById('values-list');
   const clocksBox = document.getElementById('clocks-box');
   const clocksList = document.getElementById('clocks-list');
+  const clocksStatus = document.getElementById('clocks-status');
   const soundsBox = document.getElementById('sounds-box');
   const soundsButton = document.getElementById('sounds-load');
   const soundsStatus = document.getElementById('sounds-status');
@@ -118,15 +121,34 @@
           : names.filter(item => item === name ? !before.includes(item) : before.includes(item));
         entry.clocks = after.length === names.length ? '' : after.join(', ');
         await homebridge.updatePluginConfig(blocks);
-        setStatus(`${asText(entry.title) || asText(entry.name)}: ${entry.clocks || 'all clocks'}. Tap Save at the bottom.`);
+        clocksStatus.textContent = `${asText(entry.title) || asText(entry.name)}: ${entry.clocks || 'all clocks'}. Tap Save at the bottom.`;
       }
       await renderChoices();
     } catch (error) {
-      setStatus(error?.message || 'The settings could not be changed.', true);
+      clocksStatus.textContent = `Error: ${error?.message || 'The settings could not be changed.'}`;
     }
   };
 
-  /** With a single clock there is nothing to choose. */
+  const deleteEntry = async (kind, index, title) => {
+    try {
+      const blocks = await readBlocks();
+      const entries = rowsOf(blocks[0], kind);
+      const entry = entries[index];
+      // The form below can have changed in the meantime.
+      if (entry && (asText(entry.title) || asText(entry.name)) === title) {
+        blocks[0][kind] = entries.filter(item => item !== entry);
+        await homebridge.updatePluginConfig(blocks);
+        clocksStatus.textContent = `Deleted: ${title}. Tap Save at the bottom. To keep it, close this page without saving.`;
+      }
+      await renderChoices();
+      if (!box.hidden) {
+        await render();
+      }
+    } catch (error) {
+      clocksStatus.textContent = `Error: ${error?.message || 'The settings could not be changed.'}`;
+    }
+  };
+
   const renderClocks = async () => {
     const [block] = await readBlocks();
     const names = clockNames(block);
@@ -145,7 +167,8 @@
         heading.textContent = kind === 'messages' ? `Message: ${title}` : title;
         const buttons = document.createElement('div');
         buttons.className = 'clocks-buttons';
-        for (const name of [undefined, ...names]) {
+        // With a single clock there is nothing to choose.
+        for (const name of names.length > 1 ? [undefined, ...names] : []) {
           const isOn = name === undefined ? chosen.length === 0 : chosen.includes(name);
           const button = document.createElement('button');
           button.type = 'button';
@@ -157,6 +180,13 @@
           button.addEventListener('click', () => void chooseClock(kind, index, name));
           buttons.append(button);
         }
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn btn-danger clocks-delete';
+        remove.textContent = 'Delete';
+        remove.setAttribute('aria-label', `Delete ${heading.textContent}`);
+        remove.addEventListener('click', () => void deleteEntry(kind, index, title));
+        buttons.append(remove);
         row.append(heading, buttons);
         const unknown = chosen.filter(name => !names.includes(name));
         if (unknown.length > 0) {
@@ -169,7 +199,10 @@
       });
     }
     const focused = clocksList.contains(document.activeElement) ? document.activeElement.dataset.key : undefined;
-    clocksBox.hidden = names.length < 2 || rows.length === 0;
+    // The message about a deleted entry stays visible when it was the last one.
+    clocksBox.hidden = rows.length === 0 && !clocksStatus.textContent;
+    document.getElementById('clocks-title').textContent = names.length > 1 ? 'Choose the clocks' : 'Your values and messages';
+    document.getElementById('clocks-help').hidden = names.length < 2 || rows.length === 0;
     clocksList.replaceChildren(...rows);
     if (focused) {
       [...clocksList.querySelectorAll('button')].find(button => button.dataset.key === focused)?.focus();
