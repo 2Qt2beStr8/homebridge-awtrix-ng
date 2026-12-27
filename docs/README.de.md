@@ -185,6 +185,7 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Töne, wichtige Meldungen und Nachtruhe an TC001 und TC002 | Ja |
 | Umgebungslicht und Login einer TC001 | Ja |
 | Seiten nur bei Bedarf (alle Arten), Meldungen, die bleiben, und Auswahl eines Tons, an einer echten Uhr | Ja |
+| Werte von Matter-Geräten an einer echten Uhr, mit Tuya-Geräten | Ja |
 | Uhr ohne Strom | Verbindet sich nach dem Einstecken von selbst |
 
 Läuft das Plugin auch mit deiner Uhr? [Schreib uns, was bei dir funktioniert](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).

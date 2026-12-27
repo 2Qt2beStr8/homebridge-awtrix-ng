@@ -260,6 +260,7 @@ Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/i
 | Sounds, important messages and quiet hours on a TC001 and a TC002 | Yes |
 | Light level and login of a TC001 | Yes |
 | Pages only when they matter (all choices), messages that stay, choice of a sound, on a real clock | Yes |
+| Values of Matter devices on a real clock, with Tuya devices | Yes |
 | Clock without power | Connects by itself when it is plugged in again |
 
 Does it work with your clock, too? [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
