@@ -197,6 +197,10 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 
 Läuft das Plugin auch mit deiner Uhr? [Schreib uns, was bei dir funktioniert](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
 
+## Projekt unterstützen
+
+Das Plugin ist kostenlos und bleibt es auch. Wenn es dir gefällt, kannst du mir [über PayPal einen Kaffee ausgeben](https://www.paypal.me/2Qt2beStr8). Das ist freiwillig und schaltet nichts frei.
+
 ## Hinweise und Lizenz
 
 - Dieses Plugin ist ein unabhängiges Hobbyprojekt. Es ist **kein offizielles Produkt von Ulanzi, AWTRIX, Apple oder Homebridge**. Keiner von ihnen ist daran beteiligt oder dafür verantwortlich. „Verifiziert“ heißt, dass das Homebridge-Team das Plugin nach seinen [Anforderungen](https://github.com/homebridge/homebridge/wiki/Verified-Plugins) geprüft hat.

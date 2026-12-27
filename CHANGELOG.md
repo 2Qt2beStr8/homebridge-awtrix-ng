@@ -13,6 +13,7 @@ The plugin is now verified by Homebridge. All new features have been tested on a
 - New: choose the sound of a message from a list of the melodies and MP3s on your clocks.
 - New: delete values and messages at the top of the settings, next to the clocks.
 - New: **Debug logging** under **Advanced**.
+- New: a **Donate** button in the Homebridge UI, for everyone who wants to support the plugin.
 - The duration of a message is now a number field instead of a slider.
 - Fixed: a value that was deleted from the settings stayed on the clock for up to five minutes.
 

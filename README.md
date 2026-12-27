@@ -89,6 +89,7 @@ These ideas are planned. There is no date, and plans can change.
 - [Known limitations](#known-limitations)
 - [Testing status](#testing-status)
 - [Project roadmap](ROADMAP.md)
+- [Support the project](#support-the-project)
 - [Disclaimer and license](#disclaimer-and-license)
 
 ## Requirements
@@ -274,6 +275,10 @@ Still stuck? [Report a bug](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/i
 | Clock without power | Connects by itself when it is plugged in again |
 
 Does it work with your clock, too? [Tell us what works for you](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
+
+## Support the project
+
+The plugin is free and stays free. If you like it, you can [buy me a coffee with PayPal](https://www.paypal.me/2Qt2beStr8). It is voluntary, and it does not unlock anything.
 
 ## Disclaimer and license
 

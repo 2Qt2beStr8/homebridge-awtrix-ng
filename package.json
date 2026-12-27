@@ -15,6 +15,10 @@
     "url": "https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues"
   },
   "homepage": "https://github.com/2Qt2beStr8/homebridge-awtrix-ng#readme",
+  "funding": {
+    "type": "paypal",
+    "url": "https://www.paypal.me/2Qt2beStr8"
+  },
   "keywords": [
     "homebridge-plugin",
     "supports-hap",
