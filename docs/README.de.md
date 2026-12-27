@@ -158,10 +158,10 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Echte TC002 (AWTRIX NG 1.3.0) | Verbindung, Display und Meldungen, auch bei ausgeschaltetem Display |
 | Werte eines anderen Plugins an einer echten Uhr | Text mit passendem Icon, Auswahl der Uhren, mit und ohne Namen. Getestet mit einem FRITZ!DECT 440 |
 | Töne, wichtige Meldungen und Nachtruhe an TC001 und TC002 | Ja |
-| Umgebungslicht einer TC001 | Ja |
+| Umgebungslicht und Login einer TC001 | Ja |
 | Uhr ohne Strom | Verbindet sich nach dem Einstecken von selbst |
 
-Noch nicht an einer echten Uhr bestätigt: der Login.
+Läuft das Plugin auch mit deiner Uhr? [Schreib uns, was bei dir funktioniert](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=clock-works.yml).
 
 ## Hinweise und Lizenz
 
