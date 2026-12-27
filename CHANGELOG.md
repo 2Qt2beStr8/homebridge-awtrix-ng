@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.0
+
+The plugin is now verified by Homebridge. All new features have been tested on a real clock.
+
+- New: **Find clocks**. Clocks with AWTRIX NG in the same network are found by themselves and added with one tap.
+- New: pages only when they matter. Show a value only when it is active (open, on, motion, low battery), not active, or above or below a limit.
+- New: messages that stay on the clock as a page until you turn off their switch.
+- New: values of devices that a plugin only offers over Matter, for example the power of an outlet. This needs the login of a Homebridge user without administrator rights.
+- New: choose the sound of a message from a list of the melodies and MP3s on your clocks.
+- New: delete values and messages at the top of the settings, next to the clocks.
+- New: **Debug logging** under **Advanced**.
+- The duration of a message is now a number field instead of a slider.
+- Fixed: a value that was deleted from the settings stayed on the clock for up to five minutes.
+
+Settings from 1.0 are kept.
+
 ## 1.1.0-beta.6
 
 - **Find clocks** now suggests the model as the name, for example TC001, if the clock is only called "AwtrixNG" in the network.

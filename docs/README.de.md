@@ -6,6 +6,8 @@
 
 🇬🇧 [English version](../README.md)
 
+[![Von Homebridge verifiziert](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=for-the-badge&logoColor=%23FFFFFF&logo=homebridge)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+
 Mit diesem Plugin für [Homebridge](https://homebridge.io) kommt deine Ulanzi-Pixeluhr in **Apple Home**, und dein Zuhause auf die Uhr: Display schalten, Meldungen aus deinen Automationen anzeigen und Werte aller deiner Homebridge-Plugins auf der Uhr sehen. Es ist kostenlos und Open Source.
 
 > [!IMPORTANT]
@@ -26,8 +28,10 @@ Mit diesem Plugin für [Homebridge](https://homebridge.io) kommt deine Ulanzi-Pi
 | --- | :---: | :---: |
 | Display ein und aus, als Lampe in der Home-App | Ja | Ja |
 | Helligkeit (abschaltbar) | Ja | Ja |
-| Meldungen aus deinen Automationen | Ja | Ja |
-| Werte aller Homebridge-Plugins auf der Uhr (auf Wunsch) | Ja | Ja |
+| Meldungen aus deinen Automationen, mit Icon und Ton | Ja | Ja |
+| Meldungen, die stehen bleiben, bis du sie ausschaltest (auf Wunsch) | Ja | Ja |
+| Werte aller Homebridge-Plugins auf der Uhr, auch von Matter-Geräten (auf Wunsch) | Ja | Ja |
+| Seiten nur bei Bedarf, zum Beispiel bei offener Tür (auf Wunsch) | Ja | Ja |
 | Temperatur und Luftfeuchtigkeit in der Home-App (abschaltbar) | Ja | Kein Sensor |
 | Umgebungslicht in der Home-App (auf Wunsch) | Ja | Kein Sensor |
 
@@ -195,7 +199,7 @@ Läuft das Plugin auch mit deiner Uhr? [Schreib uns, was bei dir funktioniert](h
 
 ## Hinweise und Lizenz
 
-- Dieses Plugin ist ein unabhängiges Hobbyprojekt. Es ist **kein offizielles Produkt von Ulanzi, AWTRIX, Apple oder Homebridge**. Keiner von ihnen ist daran beteiligt, unterstützt es oder ist dafür verantwortlich.
+- Dieses Plugin ist ein unabhängiges Hobbyprojekt. Es ist **kein offizielles Produkt von Ulanzi, AWTRIX, Apple oder Homebridge**. Keiner von ihnen ist daran beteiligt oder dafür verantwortlich. „Verifiziert“ heißt, dass das Homebridge-Team das Plugin nach seinen [Anforderungen](https://github.com/homebridge/homebridge/wiki/Verified-Plugins) geprüft hat.
 - Ulanzi, AWTRIX, AWTRIX NG, Apple, Apple Home, HomeKit, Matter, Homebridge und alle anderen Produkt- und Firmennamen gehören ihren jeweiligen Inhabern. Sie werden nur genannt, um zu beschreiben, womit das Plugin funktioniert.
 - Das Plugin enthält keinen Code, keine Schriften, Icons oder Logos von Ulanzi oder AWTRIX NG. Logo und Icons wurden für dieses Projekt gezeichnet.
 - Die Firmware AWTRIX NG gehört nicht zu diesem Plugin. Sie hat eine eigene [Lizenz](https://github.com/Blueforcer/awtrix-ng/blob/main/LICENSE.md), und du installierst sie auf eigene Gefahr.

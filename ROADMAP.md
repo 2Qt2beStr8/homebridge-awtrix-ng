@@ -11,10 +11,11 @@ This roadmap describes the direction of AWTRIX NG for Homebridge. Priorities may
 - [x] **Icons included:** the plugin chooses a fitting icon and sends it along.
 - [x] **Tests on real clocks:** values, icons, sounds, quiet hours and important messages on a TC001 and a TC002.
 - [x] **Stable version 1.0.0**.
-- [ ] **Pages only when they matter:** show a value only if a condition is met. Being tested for 1.1.0.
-- [ ] **Clocks found by themselves:** no need to type the IP address. Being tested for 1.1.0.
-- [ ] **Messages that stay** as long as their switch is on. Being tested for 1.1.0.
-- [ ] **Matter values:** values that a plugin only offers over Matter, for example the power of an outlet. Being tested for 1.1.0.
+- [x] **Verified by Homebridge**.
+- [x] **Pages only when they matter:** show a value only if a condition is met.
+- [x] **Clocks found by themselves:** no need to type the IP address.
+- [x] **Messages that stay** as long as their switch is on.
+- [x] **Matter values:** values that a plugin only offers over Matter, for example the power of an outlet.
 
 ## Ideas for later
 
