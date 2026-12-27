@@ -223,9 +223,9 @@
   const plainHost = clock => asText(clock?.host).toLowerCase().replace(/^http:\/\//, '').replace(/\/.*$/, '').replace(/:80$/, '');
   const isAdded = (block, clock) => rowsOf(block, 'clocks').some(item => [clock.host, clock.hostname.toLowerCase(), `${clock.hostname.toLowerCase()}.local`].includes(plainHost(item)));
 
-  /** The name that was given to the clock, or its model. It has to be a new one. */
+  /** The name that was given to the clock. If it only says "AWTRIX", the model says more. The name has to be a new one. */
   const newName = (block, { hostname, model }) => {
-    const base = /^awtrixng-[0-9a-f]{6}$/i.test(hostname) ? (/TC\d+/.exec(model)?.[0] ?? 'Clock') : plain(hostname) || 'Clock';
+    const base = /^awtrix/i.test(hostname) ? (/TC\d+/.exec(model)?.[0] ?? 'Clock') : plain(hostname) || 'Clock';
     const names = clockNames(block);
     let name = base;
     for (let number = 2; names.includes(name); number += 1) {

@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.0-beta.6
+
+- **Find clocks** now suggests the model as the name, for example TC001, if the clock is only called "AwtrixNG" in the network.
+
 ## 1.1.0-beta.5
 
 - New: **Find clocks** at the top of the settings. Clocks with AWTRIX NG in the same network are found by themselves and added with one tap, without typing the IP address.
