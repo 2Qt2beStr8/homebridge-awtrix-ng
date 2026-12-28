@@ -14,30 +14,31 @@
   .clocks-buttons .btn { min-height: 2.75rem; margin: 0; overflow-wrap: anywhere; }
 </style>
 
-<h5>Find your clocks</h5>
-<p>Clocks with AWTRIX NG in the same network are found by themselves.</p>
-<button id="found-load" type="button" class="btn btn-primary">Find clocks</button>
+<p id="language-hint" class="alert alert-info" hidden>Das Formular weiter unten ist auf Englisch, weil die Sprache in Homebridge auf „Automatisch“ steht. Stelle in den Einstellungen der Homebridge-Oberfläche die Sprache auf „Deutsch“.</p>
+<h5 data-de="Uhren suchen">Find your clocks</h5>
+<p data-de="Uhren mit AWTRIX NG im selben Netzwerk werden von selbst gefunden.">Clocks with AWTRIX NG in the same network are found by themselves.</p>
+<button id="found-load" type="button" class="btn btn-primary" data-de="Uhren suchen">Find clocks</button>
 <p id="found-status" class="mt-3" role="status" aria-live="polite"></p>
 <div id="found-list"></div>
 <hr>
-<h5>Show values on the clock</h5>
-<p>The plugin finds the devices of all your Homebridge plugins by itself. Tap <strong>Add</strong> next to a value to show it as a page on the clock.</p>
-<button id="values-load" type="button" class="btn btn-primary">Find devices</button>
+<h5 data-de="Werte auf der Uhr anzeigen">Show values on the clock</h5>
+<p data-de="Das Plugin findet die Geräte aller deiner Homebridge-Plugins von selbst. Tippe neben einem Wert auf &lt;strong&gt;Hinzufügen&lt;/strong&gt;, um ihn als Seite auf der Uhr anzuzeigen.">The plugin finds the devices of all your Homebridge plugins by itself. Tap <strong>Add</strong> next to a value to show it as a page on the clock.</p>
+<button id="values-load" type="button" class="btn btn-primary" data-de="Geräte suchen">Find devices</button>
 <p id="values-status" class="mt-3" role="status" aria-live="polite"></p>
 <div id="values-box" hidden>
-  <input id="values-search" type="search" class="form-control" placeholder="Search, for example kitchen or temperature" aria-label="Search the values">
+  <input id="values-search" type="search" class="form-control" placeholder="Search, for example kitchen or temperature" aria-label="Search the values" data-de-placeholder="Suchen, zum Beispiel Küche oder Temperatur" data-de-aria-label="Werte durchsuchen">
   <div id="values-list"></div>
 </div>
 <div id="clocks-box" class="mt-3" hidden>
   <h5 id="clocks-title"></h5>
-  <p id="clocks-help">Tap the clocks on which a value or a message is shown. A check mark (✓) means it is shown there.</p>
+  <p id="clocks-help" data-de="Tippe die Uhren an, auf denen ein Wert oder eine Meldung erscheinen soll. Ein Haken (✓) heißt: wird dort angezeigt.">Tap the clocks on which a value or a message is shown. A check mark (✓) means it is shown there.</p>
   <p id="clocks-status" role="status" aria-live="polite"></p>
   <div id="clocks-list"></div>
 </div>
 <div id="sounds-box" class="mt-3" hidden>
-  <h5>Choose a sound</h5>
-  <p>The plugin reads the melodies and MP3s that are stored on your clocks.</p>
-  <button id="sounds-load" type="button" class="btn btn-primary">Load sounds</button>
+  <h5 data-de="Ton wählen">Choose a sound</h5>
+  <p data-de="Das Plugin liest die Melodien und MP3s, die auf deinen Uhren gespeichert sind.">The plugin reads the melodies and MP3s that are stored on your clocks.</p>
+  <button id="sounds-load" type="button" class="btn btn-primary" data-de="Töne laden">Load sounds</button>
   <p id="sounds-status" class="mt-3" role="status" aria-live="polite"></p>
   <div id="sounds-list"></div>
 </div>
@@ -67,9 +68,75 @@
   let values = [];
   /** Per clock: { clock, sounds } or { clock, error }. Undefined until they are loaded. */
   let sounds;
+  /** German if the web interface of Homebridge is shown in German, English for every other language. */
+  let german = false;
+  const tr = (english, deutsch) => german ? deutsch : english;
+
+  /** The names of the values come from Homebridge and are always English. */
+  const VALUE_NAMES = {
+    'On': 'An', 'Brightness': 'Helligkeit', 'Hue': 'Farbton', 'Saturation': 'Sättigung', 'Color Temperature': 'Farbtemperatur',
+    'Current Temperature': 'Temperatur', 'Temperature': 'Temperatur', 'Target Temperature': 'Zieltemperatur', 'Current Relative Humidity': 'Luftfeuchtigkeit', 'Humidity': 'Luftfeuchtigkeit',
+    'Target Relative Humidity': 'Ziel-Luftfeuchtigkeit', 'Current Ambient Light Level': 'Umgebungshelligkeit', 'Light level': 'Umgebungshelligkeit',
+    'Motion Detected': 'Bewegung', 'Occupancy Detected': 'Anwesenheit', 'Occupancy': 'Anwesenheit', 'Contact Sensor State': 'Kontaktsensor', 'Contact': 'Kontakt',
+    'Leak Detected': 'Wasserleck', 'Leak': 'Wasserleck', 'Smoke Detected': 'Rauch', 'Smoke': 'Rauch', 'Rain': 'Regen', 'State': 'Status', 'Mode': 'Modus',
+    'Carbon Monoxide Detected': 'Kohlenmonoxid', 'Carbon monoxide': 'Kohlenmonoxid', 'Carbon Monoxide Level': 'Kohlenmonoxid-Wert', 'Carbon monoxide level': 'Kohlenmonoxid-Wert',
+    'Carbon Dioxide Detected': 'CO2-Alarm', 'Carbon Dioxide Level': 'CO2-Wert', 'Carbon dioxide': 'CO2-Wert',
+    'Battery Level': 'Batteriestand', 'Battery': 'Batteriestand', 'Status Low Battery': 'Batterie schwach', 'Battery low': 'Batterie schwach', 'Charging State': 'Ladezustand',
+    'Air Quality': 'Luftqualität', 'Air quality': 'Luftqualität', 'Air Pressure': 'Luftdruck', 'Air pressure': 'Luftdruck',
+    'PM2.5 Density': 'Feinstaub PM2.5', 'Fine dust PM2.5': 'Feinstaub PM2.5', 'PM10 Density': 'Feinstaub PM10', 'Fine dust PM10': 'Feinstaub PM10', 'VOC Density': 'VOC',
+    'Active': 'Aktiv', 'In Use': 'In Benutzung', 'Outlet In Use': 'Steckdose in Benutzung', 'Remaining Duration': 'Restdauer',
+    'Lock Current State': 'Schloss', 'Lock Target State': 'Schloss (Ziel)', 'Lock': 'Schloss', 'Current Door State': 'Tor', 'Target Door State': 'Tor (Ziel)', 'Obstruction Detected': 'Hindernis',
+    'Current Position': 'Position', 'Target Position': 'Zielposition', 'Position State': 'Bewegungsrichtung', 'Rotation Speed': 'Drehzahl', 'Fan speed': 'Lüfterstufe',
+    'Current Heating Cooling State': 'Heizen/Kühlen', 'Target Heating Cooling State': 'Heizen/Kühlen (Ziel)', 'Heating Threshold Temperature': 'Heizschwelle', 'Cooling Threshold Temperature': 'Kühlschwelle',
+    'Heating target': 'Heizziel', 'Cooling target': 'Kühlziel', 'Volume': 'Lautstärke', 'Mute': 'Stumm', 'Water Level': 'Wasserstand', 'Filter Life Level': 'Filter-Restlaufzeit',
+    'Consumption': 'Leistung', 'Power': 'Leistung', 'Total Consumption': 'Verbrauch', 'Energy': 'Verbrauch', 'Voltage': 'Spannung', 'Electric Current': 'Stromstärke', 'Current': 'Stromstärke',
+  };
+  const valueName = name => german && Object.hasOwn(VALUE_NAMES, name) ? VALUE_NAMES[name] : name;
+
+  /** Messages of the plugin and of the clock. An unknown one stays as it is. */
+  const GERMAN_MESSAGES = [
+    ['The settings of the Homebridge bridge were not found.', 'Die Einstellungen der Homebridge-Bridge wurden nicht gefunden.'],
+    ['Homebridge did not allow the plugin to read the devices.', 'Homebridge hat dem Plugin nicht erlaubt, die Geräte zu lesen.'],
+    ['Turn on "Enable UI Accessory Control" in the Homebridge UI (Settings > Startup & Environment) and restart Homebridge.', 'Aktiviere in der Homebridge-Oberfläche „Zubehörsteuerung“ (Enable UI Accessory Control, Einstellungen > Start & Umgebung) und starte Homebridge neu.'],
+    ['Devices that a plugin offers over Matter are not in the list.', 'Geräte, die ein Plugin über Matter anbietet, fehlen in der Liste.'],
+    ['Enter the login of a Homebridge user under "Matter devices" in the plugin settings.', 'Trage in den Plugin-Einstellungen unter „Matter-Geräte“ den Login eines Homebridge-Benutzers ein.'],
+    ['The Matter devices could not be read.', 'Die Matter-Geräte konnten nicht gelesen werden.'],
+    ['This Homebridge user has two-factor authentication. Create a user without it for the plugin.', 'Dieser Homebridge-Benutzer nutzt die Zwei-Faktor-Anmeldung. Lege für das Plugin einen Benutzer ohne sie an.'],
+    ['Homebridge has locked the login after too many attempts. Wait a few minutes, check the login in the plugin settings and restart Homebridge.', 'Homebridge hat die Anmeldung nach zu vielen Versuchen gesperrt. Warte einige Minuten, prüfe den Login in den Plugin-Einstellungen und starte Homebridge neu.'],
+    ['Homebridge refused the user name or password under "Matter devices" in the plugin settings.', 'Homebridge hat den Benutzernamen oder das Passwort unter „Matter-Geräte“ abgelehnt.'],
+    ['Matter devices cannot be read while the web interface of Homebridge uses HTTPS.', 'Matter-Geräte können nicht gelesen werden, solange die Homebridge-Oberfläche HTTPS nutzt.'],
+    ['the web interface of Homebridge closed the connection', 'Die Homebridge-Oberfläche hat die Verbindung getrennt'],
+    ['the web interface of Homebridge answered with status', 'Die Homebridge-Oberfläche antwortete mit Status'],
+    ['it asks for a user name and password. Enter them in the plugin settings', 'Die Uhr verlangt Benutzername und Passwort. Trage beides in den Plugin-Einstellungen ein'],
+    ['the user name or password is wrong', 'Benutzername oder Passwort ist falsch'],
+    ['the answer does not come from AWTRIX NG', 'Die Antwort kommt nicht von AWTRIX NG'],
+    ['no answer', 'keine Antwort'],
+  ];
+  const say = message => german && message
+    ? GERMAN_MESSAGES.reduce((text, [english, deutsch]) => text.replaceAll(english, deutsch), message)
+    : message;
+
+  const useLanguage = async () => {
+    try {
+      german = String(await homebridge.i18nCurrentLang()).toLowerCase().startsWith('de');
+    } catch {
+      german = false;
+    }
+    if (!german) {
+      return;
+    }
+    for (const element of document.querySelectorAll('[data-de]')) {
+      // Only texts of this file.
+      element.innerHTML = element.dataset.de;
+    }
+    search.placeholder = search.dataset.dePlaceholder;
+    search.setAttribute('aria-label', search.dataset.deAriaLabel);
+    // The form below comes from config.schema.json. Homebridge only translates it if German is set, not if it follows the browser.
+    document.getElementById('language-hint').hidden = homebridge.serverEnv?.env?.lang === 'de';
+  };
 
   const setStatus = (message, isError = false) => {
-    status.textContent = isError ? `Error: ${message}` : message;
+    status.textContent = isError ? `${tr('Error', 'Fehler')}: ${say(message)}` : message;
     status.style.fontWeight = isError ? '600' : '';
   };
 
@@ -132,11 +199,11 @@
           : names.filter(item => item === name ? !before.includes(item) : before.includes(item));
         entry.clocks = after.length === names.length ? '' : after.join(', ');
         await homebridge.updatePluginConfig(blocks);
-        clocksStatus.textContent = `${asText(entry.title) || asText(entry.name)}: ${entry.clocks || 'all clocks'}. Tap Save at the bottom.`;
+        clocksStatus.textContent = `${asText(entry.title) || asText(entry.name)}: ${entry.clocks || tr('all clocks', 'alle Uhren')}. ${tr('Tap Save at the bottom.', 'Tippe unten auf Speichern.')}`;
       }
       await renderChoices();
     } catch (error) {
-      clocksStatus.textContent = `Error: ${error?.message || 'The settings could not be changed.'}`;
+      clocksStatus.textContent = `${tr('Error', 'Fehler')}: ${say(error?.message) || tr('The settings could not be changed.', 'Die Einstellungen konnten nicht geändert werden.')}`;
     }
   };
 
@@ -149,14 +216,14 @@
       if (entry && (asText(entry.title) || asText(entry.name)) === title) {
         blocks[0][kind] = entries.filter(item => item !== entry);
         await homebridge.updatePluginConfig(blocks);
-        clocksStatus.textContent = `Deleted: ${title}. Tap Save at the bottom. To keep it, close this page without saving.`;
+        clocksStatus.textContent = tr(`Deleted: ${title}. Tap Save at the bottom. To keep it, close this page without saving.`, `Gelöscht: ${title}. Tippe unten auf Speichern. Zum Behalten die Seite ohne Speichern schließen.`);
       }
       await renderChoices();
       if (!box.hidden) {
         await render();
       }
     } catch (error) {
-      clocksStatus.textContent = `Error: ${error?.message || 'The settings could not be changed.'}`;
+      clocksStatus.textContent = `${tr('Error', 'Fehler')}: ${say(error?.message) || tr('The settings could not be changed.', 'Die Einstellungen konnten nicht geändert werden.')}`;
     }
   };
 
@@ -175,7 +242,7 @@
         row.className = 'clocks-row';
         const heading = document.createElement('div');
         heading.className = 'clocks-name';
-        heading.textContent = kind === 'messages' ? `Message: ${title}` : title;
+        heading.textContent = kind === 'messages' ? `${tr('Message', 'Meldung')}: ${title}` : title;
         const buttons = document.createElement('div');
         buttons.className = 'clocks-buttons';
         // With a single clock there is nothing to choose.
@@ -184,18 +251,18 @@
           const button = document.createElement('button');
           button.type = 'button';
           button.className = `btn ${isOn ? 'btn-primary' : 'btn-secondary'}`;
-          button.textContent = `${isOn ? '✓ ' : ''}${name ?? 'All clocks'}`;
+          button.textContent = `${isOn ? '✓ ' : ''}${name ?? tr('All clocks', 'Alle Uhren')}`;
           button.dataset.key = `${kind}/${index}/${name ?? ''}`;
           button.setAttribute('aria-pressed', String(isOn));
-          button.setAttribute('aria-label', `${heading.textContent}: ${name ?? 'All clocks'}`);
+          button.setAttribute('aria-label', `${heading.textContent}: ${name ?? tr('All clocks', 'Alle Uhren')}`);
           button.addEventListener('click', () => void chooseClock(kind, index, name));
           buttons.append(button);
         }
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'btn btn-danger clocks-delete';
-        remove.textContent = 'Delete';
-        remove.setAttribute('aria-label', `Delete ${heading.textContent}`);
+        remove.textContent = tr('Delete', 'Löschen');
+        remove.setAttribute('aria-label', `${remove.textContent}: ${heading.textContent}`);
         remove.addEventListener('click', () => void deleteEntry(kind, index, title));
         buttons.append(remove);
         row.append(heading, buttons);
@@ -203,7 +270,7 @@
         if (unknown.length > 0) {
           const note = document.createElement('div');
           note.className = 'mt-3';
-          note.textContent = `There is no clock called: ${unknown.join(', ')}`;
+          note.textContent = `${tr('There is no clock called', 'Es gibt keine Uhr namens')}: ${unknown.join(', ')}`;
           row.append(note);
         }
         rows.push(row);
@@ -212,7 +279,7 @@
     const focused = clocksList.contains(document.activeElement) ? document.activeElement.dataset.key : undefined;
     // The message about a deleted entry stays visible when it was the last one.
     clocksBox.hidden = rows.length === 0 && !clocksStatus.textContent;
-    document.getElementById('clocks-title').textContent = names.length > 1 ? 'Choose the clocks' : 'Your values and messages';
+    document.getElementById('clocks-title').textContent = names.length > 1 ? tr('Choose the clocks', 'Uhren wählen') : tr('Your values and messages', 'Deine Werte und Meldungen');
     document.getElementById('clocks-help').hidden = names.length < 2 || rows.length === 0;
     clocksList.replaceChildren(...rows);
     if (focused) {
@@ -245,15 +312,15 @@
         block.clocks = [...rowsOf(block, 'clocks').filter(item => asText(item?.name) || asText(item?.host)), { name, host: clock.host, brightness: true, sensors: true, lightLevel: false }];
         await homebridge.updatePluginConfig(blocks);
         foundStatus.textContent = [
-          `Added: ${name}. You can change the name below under Clocks.`,
-          clock.needsLogin ? 'This clock has a login. Enter it there, too.' : '',
-          'Then tap Save at the bottom.',
+          tr(`Added: ${name}. You can change the name below under Clocks.`, `Hinzugefügt: ${name}. Den Namen kannst du unten unter Uhren ändern.`),
+          clock.needsLogin ? tr('This clock has a login. Enter it there, too.', 'Diese Uhr hat einen Login. Trage ihn dort auch ein.') : '',
+          tr('Then tap Save at the bottom.', 'Tippe dann unten auf Speichern.'),
         ].filter(Boolean).join(' ');
       }
       await renderFound();
       await renderChoices();
     } catch (error) {
-      foundStatus.textContent = `Error: ${error?.message || 'The settings could not be changed.'}`;
+      foundStatus.textContent = `${tr('Error', 'Fehler')}: ${say(error?.message) || tr('The settings could not be changed.', 'Die Einstellungen konnten nicht geändert werden.')}`;
     }
   };
 
@@ -265,14 +332,14 @@
       const text = document.createElement('div');
       text.className = 'values-text';
       const added = isAdded(block, clock);
-      text.textContent = `${clock.hostname}: ${clock.model}, ${clock.host}${added ? ' (already added)' : ''}`;
+      text.textContent = `${clock.hostname}: ${clock.model}, ${clock.host}${added ? tr(' (already added)', ' (schon hinzugefügt)') : ''}`;
       row.append(text);
       if (!added) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn btn-primary';
-        button.textContent = 'Add';
-        button.setAttribute('aria-label', `Add ${clock.hostname}`);
+        button.textContent = tr('Add', 'Hinzufügen');
+        button.setAttribute('aria-label', `${button.textContent}: ${clock.hostname}`);
         button.addEventListener('click', () => {
           button.disabled = true;
           void addClock(clock);
@@ -285,15 +352,16 @@
 
   foundButton.addEventListener('click', async () => {
     foundButton.disabled = true;
-    foundStatus.textContent = 'Searching…';
+    foundStatus.textContent = tr('Searching…', 'Suche läuft…');
     try {
       foundClocks = await homebridge.request('/clocks');
       foundStatus.textContent = foundClocks.length > 0
-        ? `${foundClocks.length} ${foundClocks.length === 1 ? 'clock' : 'clocks'} found.`
-        : 'No clock found. Check that the clock is on and in the same network as Homebridge. In Docker, Homebridge needs the network mode "host". You can also enter the clock below under Clocks.';
+        ? tr(`${foundClocks.length} ${foundClocks.length === 1 ? 'clock' : 'clocks'} found.`, `${foundClocks.length} ${foundClocks.length === 1 ? 'Uhr' : 'Uhren'} gefunden.`)
+        : tr('No clock found. Check that the clock is on and in the same network as Homebridge. In Docker, Homebridge needs the network mode "host". You can also enter the clock below under Clocks.',
+          'Keine Uhr gefunden. Prüfe, ob die Uhr an und im selben Netzwerk wie Homebridge ist. In Docker braucht Homebridge den Netzwerkmodus „host“. Du kannst die Uhr auch unten unter Uhren eintragen.');
       await renderFound();
     } catch (error) {
-      foundStatus.textContent = `Error: ${error?.message || 'The search did not work.'}`;
+      foundStatus.textContent = `${tr('Error', 'Fehler')}: ${say(error?.message) || tr('The search did not work.', 'Die Suche hat nicht funktioniert.')}`;
     } finally {
       foundButton.disabled = false;
     }
@@ -306,11 +374,11 @@
       if (entry) {
         entry.sound = sound;
         await homebridge.updatePluginConfig(blocks);
-        soundsStatus.textContent = `${asText(entry.name)}: ${sound || 'no sound'}. Tap Save at the bottom.`;
+        soundsStatus.textContent = `${asText(entry.name)}: ${sound || tr('no sound', 'kein Ton')}. ${tr('Tap Save at the bottom.', 'Tippe unten auf Speichern.')}`;
       }
       await renderSounds();
     } catch (error) {
-      soundsStatus.textContent = `Error: ${error?.message || 'The settings could not be changed.'}`;
+      soundsStatus.textContent = `${tr('Error', 'Fehler')}: ${say(error?.message) || tr('The settings could not be changed.', 'Die Einstellungen konnten nicht geändert werden.')}`;
     }
   };
 
@@ -329,7 +397,7 @@
       const names = [...new Set(targets.flatMap(item => item.sounds))].sort((a, b) => a.localeCompare(b));
       const select = document.createElement('select');
       select.className = 'form-control sounds-select';
-      select.setAttribute('aria-label', `Sound of the message ${name}`);
+      select.setAttribute('aria-label', tr(`Sound of the message ${name}`, `Ton der Meldung ${name}`));
       const add = (value, text) => {
         const option = document.createElement('option');
         option.value = value;
@@ -337,20 +405,20 @@
         option.selected = value === current;
         select.append(option);
       };
-      add('', 'No sound');
+      add('', tr('No sound', 'Kein Ton'));
       for (const sound of names) {
         const on = targets.filter(item => item.sounds.includes(sound));
-        add(sound, on.length === targets.length ? sound : `${sound} (only on ${on.map(item => item.clock).join(', ')})`);
+        add(sound, on.length === targets.length ? sound : `${sound} (${tr('only on', 'nur auf')} ${on.map(item => item.clock).join(', ')})`);
       }
       if (current && !names.includes(current)) {
-        add(current, `${current} (not found)`);
+        add(current, `${current} (${tr('not found', 'nicht gefunden')})`);
       }
       select.addEventListener('change', () => void chooseSound(index, select.value));
       const row = document.createElement('div');
       row.className = 'clocks-row';
       const heading = document.createElement('div');
       heading.className = 'clocks-name';
-      heading.textContent = `Message: ${name}`;
+      heading.textContent = `${tr('Message', 'Meldung')}: ${name}`;
       row.append(heading, select);
       rows.push(row);
     });
@@ -368,16 +436,16 @@
 
   soundsButton.addEventListener('click', async () => {
     soundsButton.disabled = true;
-    soundsStatus.textContent = 'Loading…';
+    soundsStatus.textContent = tr('Loading…', 'Lade…');
     try {
       const [block] = await readBlocks();
       sounds = await homebridge.request('/sounds', { clocks: rowsOf(block, 'clocks') });
       const count = new Set(sounds.flatMap(item => item.sounds ?? [])).size;
-      const failed = sounds.filter(item => item.error).map(item => `${item.clock}: ${item.error}.`);
-      soundsStatus.textContent = [`${count} sounds found.`, ...failed].join(' ');
+      const failed = sounds.filter(item => item.error).map(item => `${item.clock}: ${say(item.error)}.`);
+      soundsStatus.textContent = [tr(`${count} ${count === 1 ? 'sound' : 'sounds'} found.`, `${count} ${count === 1 ? 'Ton' : 'Töne'} gefunden.`), ...failed].join(' ');
       await renderSounds();
     } catch (error) {
-      soundsStatus.textContent = `Error: ${error?.message || 'The sounds could not be read.'}`;
+      soundsStatus.textContent = `${tr('Error', 'Fehler')}: ${say(error?.message) || tr('The sounds could not be read.', 'Die Töne konnten nicht gelesen werden.')}`;
     } finally {
       soundsButton.disabled = false;
     }
@@ -393,15 +461,17 @@
       block.values = remove
         ? chosen.filter(value => value?.source !== item.source)
         // The form can add empty rows. They are dropped here.
-        : [...chosen.filter(value => value?.source), { title: `${item.device}: ${item.value}`, showLabel: true, label: item.device, color: 'default', icon: 'auto', source: item.source }];
+        : [...chosen.filter(value => value?.source), { title: `${item.device}: ${valueName(item.value)}`, showLabel: true, label: item.device, color: 'default', icon: 'auto', source: item.source }];
       await homebridge.updatePluginConfig(blocks);
+      const what = `${item.device}, ${valueName(item.value)}`;
       setStatus(remove
-        ? `Removed: ${item.device}, ${item.value}. Tap Save at the bottom.`
-        : `Added: ${item.device}, ${item.value}. You can change its name, color and icon below, or show only the value. Then tap Save at the bottom.`);
+        ? tr(`Removed: ${what}. Tap Save at the bottom.`, `Entfernt: ${what}. Tippe unten auf Speichern.`)
+        : tr(`Added: ${what}. You can change its name, color and icon below, or show only the value. Then tap Save at the bottom.`,
+          `Hinzugefügt: ${what}. Unten kannst du Name, Farbe und Icon ändern oder nur den Wert anzeigen. Tippe dann auf Speichern.`));
       await render();
       await renderClocks();
     } catch (error) {
-      setStatus(error?.message || 'The settings could not be changed.', true);
+      setStatus(error?.message || tr('The settings could not be changed.', 'Die Einstellungen konnten nicht geändert werden.'), true);
       button.disabled = false;
     }
   };
@@ -409,7 +479,7 @@
   const render = async () => {
     const chosen = new Set(chosenIn(await readBlocks()).map(value => value?.source));
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const matches = values.filter(item => words.every(word => `${item.device} ${item.value}`.toLowerCase().includes(word)));
+    const matches = values.filter(item => words.every(word => `${item.device} ${item.value} ${valueName(item.value)}`.toLowerCase().includes(word)));
     const rows = [];
     let device;
     for (const item of matches.slice(0, MAX_ROWS)) {
@@ -429,12 +499,12 @@
       icon.src = item.icon;
       const text = document.createElement('div');
       text.className = 'values-text';
-      text.textContent = `${item.value}: ${item.text}${isChosen ? ' (on the clock)' : ''}`;
+      text.textContent = `${valueName(item.value)}: ${item.text === 'no value' ? tr('no value', 'kein Wert') : item.text}${isChosen ? tr(' (on the clock)', ' (auf der Uhr)') : ''}`;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `btn ${isChosen ? 'btn-secondary' : 'btn-primary'}`;
-      button.textContent = isChosen ? 'Remove' : 'Add';
-      button.setAttribute('aria-label', `${button.textContent} ${item.device}, ${item.value}`);
+      button.textContent = isChosen ? tr('Remove', 'Entfernen') : tr('Add', 'Hinzufügen');
+      button.setAttribute('aria-label', `${button.textContent}: ${item.device}, ${valueName(item.value)}`);
       button.addEventListener('click', () => void toggle(item, button));
       row.append(icon, text, button);
       rows.push(row);
@@ -442,7 +512,7 @@
     if (matches.length === 0 || matches.length > MAX_ROWS) {
       const note = document.createElement('p');
       note.className = 'mt-3';
-      note.textContent = matches.length === 0 ? 'Nothing found.' : `${matches.length - MAX_ROWS} more. Use the search to find them.`;
+      note.textContent = matches.length === 0 ? tr('Nothing found.', 'Nichts gefunden.') : tr(`${matches.length - MAX_ROWS} more. Use the search to find them.`, `${matches.length - MAX_ROWS} weitere. Nutze die Suche, um sie zu finden.`);
       rows.push(note);
     }
     list.replaceChildren(...rows);
@@ -450,7 +520,7 @@
 
   loadButton.addEventListener('click', async () => {
     loadButton.disabled = true;
-    setStatus('Searching. This takes up to 30 seconds…');
+    setStatus(tr('Searching. This takes up to 30 seconds…', 'Suche läuft. Das dauert bis zu 30 Sekunden…'));
     try {
       const [block] = await readBlocks();
       const answer = await homebridge.request('/values', {
@@ -460,10 +530,10 @@
       });
       values = answer.values;
       box.hidden = false;
-      setStatus([`${values.length} values found.`, answer.note].filter(Boolean).join(' '));
+      setStatus([tr(`${values.length} values found.`, `${values.length} Werte gefunden.`), say(answer.note)].filter(Boolean).join(' '));
       await render();
     } catch (error) {
-      setStatus(error?.message || 'The devices could not be read.', true);
+      setStatus(error?.message || tr('The devices could not be read.', 'Die Geräte konnten nicht gelesen werden.'), true);
     } finally {
       loadButton.disabled = false;
     }
@@ -474,12 +544,13 @@
   homebridge.addEventListener('configChanged', () => void renderChoices().catch(() => undefined));
 
   homebridge.addEventListener('ready', async () => {
+    await useLanguage();
     try {
       // Without this, the form stays empty when the plugin has not been set up yet.
       await homebridge.updatePluginConfig(await readBlocks());
       await renderChoices();
     } catch (error) {
-      setStatus(error?.message || 'The plugin settings could not be loaded.', true);
+      setStatus(error?.message || tr('The plugin settings could not be loaded.', 'Die Plugin-Einstellungen konnten nicht geladen werden.'), true);
     }
     homebridge.showSchemaForm();
   });

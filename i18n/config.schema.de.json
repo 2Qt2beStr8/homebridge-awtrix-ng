@@ -1,0 +1,1085 @@
+{
+  "pluginAlias": "AwtrixNG",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Für die Ulanzi TC001 und TC002 mit der Firmware AWTRIX NG. Die originale Ulanzi-Firmware und AWTRIX 3 werden nicht unterstützt.\n\n[Einrichtung](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/blob/main/docs/README.de.md) · [Problem melden](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new/choose)",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "AWTRIX NG",
+        "description": "Name der Plattform im Homebridge-Log. Den musst du normalerweise nicht ändern."
+      },
+      "clocks": {
+        "title": "Uhren",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "placeholder": "Küchenuhr",
+              "description": "Name in der Home-App."
+            },
+            "host": {
+              "title": "IP-Adresse",
+              "type": "string",
+              "placeholder": "192.168.1.20",
+              "description": "Gib der Uhr im Router eine feste IP-Adresse."
+            },
+            "brightness": {
+              "title": "Helligkeitsregler",
+              "type": "boolean",
+              "default": true,
+              "description": "Wenn du in der Home-App die Helligkeit änderst, wird die automatische Helligkeit der TC001 ausgeschaltet. Soll die Uhr sie behalten, schalte diese Option aus. Die Home-App schaltet das Display dann nur ein und aus."
+            },
+            "sensors": {
+              "title": "Temperatur und Luftfeuchtigkeit",
+              "type": "boolean",
+              "default": true,
+              "description": "Diese Sensoren hat nur die TC001. Bei einer TC002 hat die Option keine Wirkung."
+            },
+            "lightLevel": {
+              "title": "Helligkeitssensor",
+              "type": "boolean",
+              "default": false,
+              "description": "Diesen Sensor hat nur die TC001. Er misst 0 bis 100 Prozent. HomeKit kennt nur Lux, deshalb zeigt die Home-App zum Beispiel 45 Lux für 45 Prozent."
+            },
+            "username": {
+              "title": "Benutzername",
+              "type": "string",
+              "description": "Nur wenn du in der Weboberfläche der Uhr einen Login eingerichtet hast (System > Web server)."
+            },
+            "password": {
+              "title": "Passwort",
+              "type": "string",
+              "x-schema-form": {
+                "type": "password"
+              }
+            }
+          }
+        }
+      },
+      "values": {
+        "title": "Werte",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "title": "Wert",
+              "type": "string",
+              "readonly": true,
+              "description": "Wird über die Liste oben auf dieser Seite hinzugefügt."
+            },
+            "showLabel": {
+              "title": "Name vor dem Wert anzeigen",
+              "type": "boolean",
+              "default": true,
+              "description": "Ausschalten, um nur Icon und Wert anzuzeigen, zum Beispiel 21,5°C statt Küche 21,5°C."
+            },
+            "label": {
+              "title": "Name auf der Uhr",
+              "type": "string",
+              "placeholder": "Küche",
+              "description": "Ein kurzer Name muss nicht durchlaufen.",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].showLabel !== false;"
+              }
+            },
+            "color": {
+              "title": "Textfarbe",
+              "type": "string",
+              "default": "default",
+              "oneOf": [
+                {
+                  "title": "Wie auf der Uhr eingestellt",
+                  "enum": [
+                    "default"
+                  ]
+                },
+                {
+                  "title": "Weiß",
+                  "enum": [
+                    "#FFFFFF"
+                  ]
+                },
+                {
+                  "title": "Rot",
+                  "enum": [
+                    "#FF0000"
+                  ]
+                },
+                {
+                  "title": "Orange",
+                  "enum": [
+                    "#FF8800"
+                  ]
+                },
+                {
+                  "title": "Gelb",
+                  "enum": [
+                    "#FFFF00"
+                  ]
+                },
+                {
+                  "title": "Grün",
+                  "enum": [
+                    "#00FF00"
+                  ]
+                },
+                {
+                  "title": "Hellblau",
+                  "enum": [
+                    "#00CCFF"
+                  ]
+                },
+                {
+                  "title": "Blau",
+                  "enum": [
+                    "#0000FF"
+                  ]
+                },
+                {
+                  "title": "Lila",
+                  "enum": [
+                    "#AA00FF"
+                  ]
+                },
+                {
+                  "title": "Pink",
+                  "enum": [
+                    "#FF00AA"
+                  ]
+                },
+                {
+                  "title": "Eigene Farbe",
+                  "enum": [
+                    "custom"
+                  ]
+                }
+              ]
+            },
+            "customColor": {
+              "title": "Eigene Farbe",
+              "type": "string",
+              "placeholder": "#FF8800",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].color === 'custom';"
+              }
+            },
+            "icon": {
+              "title": "Icon",
+              "type": "string",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "title": "Automatisch",
+                  "enum": [
+                    "auto"
+                  ]
+                },
+                {
+                  "title": "Kein Icon",
+                  "enum": [
+                    "none"
+                  ]
+                },
+                {
+                  "title": "Glocke",
+                  "enum": [
+                    "bell"
+                  ]
+                },
+                {
+                  "title": "Warnung",
+                  "enum": [
+                    "warning"
+                  ]
+                },
+                {
+                  "title": "Haken",
+                  "enum": [
+                    "ok"
+                  ]
+                },
+                {
+                  "title": "Tür offen",
+                  "enum": [
+                    "door-open"
+                  ]
+                },
+                {
+                  "title": "Tür zu",
+                  "enum": [
+                    "door-closed"
+                  ]
+                },
+                {
+                  "title": "Schloss offen",
+                  "enum": [
+                    "lock-open"
+                  ]
+                },
+                {
+                  "title": "Schloss zu",
+                  "enum": [
+                    "lock-closed"
+                  ]
+                },
+                {
+                  "title": "Post",
+                  "enum": [
+                    "mail"
+                  ]
+                },
+                {
+                  "title": "Waschmaschine",
+                  "enum": [
+                    "washer"
+                  ]
+                },
+                {
+                  "title": "Person",
+                  "enum": [
+                    "person"
+                  ]
+                },
+                {
+                  "title": "Person (gedimmt)",
+                  "enum": [
+                    "person-away"
+                  ]
+                },
+                {
+                  "title": "Haus",
+                  "enum": [
+                    "home"
+                  ]
+                },
+                {
+                  "title": "Herz",
+                  "enum": [
+                    "heart"
+                  ]
+                },
+                {
+                  "title": "Lampe an",
+                  "enum": [
+                    "light-on"
+                  ]
+                },
+                {
+                  "title": "Lampe aus",
+                  "enum": [
+                    "light-off"
+                  ]
+                },
+                {
+                  "title": "Sonne",
+                  "enum": [
+                    "sun"
+                  ]
+                },
+                {
+                  "title": "Regen",
+                  "enum": [
+                    "rain"
+                  ]
+                },
+                {
+                  "title": "Thermometer",
+                  "enum": [
+                    "thermometer"
+                  ]
+                },
+                {
+                  "title": "Tropfen",
+                  "enum": [
+                    "drop"
+                  ]
+                },
+                {
+                  "title": "Flamme",
+                  "enum": [
+                    "flame"
+                  ]
+                },
+                {
+                  "title": "Schneeflocke",
+                  "enum": [
+                    "snowflake"
+                  ]
+                },
+                {
+                  "title": "Ventilator",
+                  "enum": [
+                    "fan"
+                  ]
+                },
+                {
+                  "title": "Luft",
+                  "enum": [
+                    "air"
+                  ]
+                },
+                {
+                  "title": "Rollladen",
+                  "enum": [
+                    "blind"
+                  ]
+                },
+                {
+                  "title": "Stecker",
+                  "enum": [
+                    "plug"
+                  ]
+                },
+                {
+                  "title": "Blitz",
+                  "enum": [
+                    "energy"
+                  ]
+                },
+                {
+                  "title": "Strom an",
+                  "enum": [
+                    "power"
+                  ]
+                },
+                {
+                  "title": "Strom aus",
+                  "enum": [
+                    "power-off"
+                  ]
+                },
+                {
+                  "title": "Batterie voll",
+                  "enum": [
+                    "battery-full"
+                  ]
+                },
+                {
+                  "title": "Batterie halb",
+                  "enum": [
+                    "battery-half"
+                  ]
+                },
+                {
+                  "title": "Batterie leer",
+                  "enum": [
+                    "battery-low"
+                  ]
+                },
+                {
+                  "title": "Messanzeige",
+                  "enum": [
+                    "gauge"
+                  ]
+                },
+                {
+                  "title": "Sanduhr",
+                  "enum": [
+                    "hourglass"
+                  ]
+                },
+                {
+                  "title": "Schild",
+                  "enum": [
+                    "shield"
+                  ]
+                },
+                {
+                  "title": "Eigenes Icon",
+                  "enum": [
+                    "custom"
+                  ]
+                }
+              ],
+              "description": "Automatisch: Das Plugin wählt ein Icon, das zum Wert passt, zum Beispiel eine offene oder geschlossene Tür."
+            },
+            "customIcon": {
+              "title": "Eigenes Icon",
+              "type": "string",
+              "description": "Name oder Nummer eines Icons, das auf der Uhr gespeichert ist. Ohne passendes Icon wird nur der Text angezeigt.",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
+              }
+            },
+            "showWhen": {
+              "title": "Wann anzeigen",
+              "type": "string",
+              "default": "always",
+              "description": "Die Seite erscheint und verschwindet von selbst, innerhalb von etwa fünf Sekunden.",
+              "oneOf": [
+                {
+                  "title": "Immer",
+                  "enum": [
+                    "always"
+                  ]
+                },
+                {
+                  "title": "Nur wenn aktiv: offen, an, Bewegung, Alarm, Batterie schwach",
+                  "enum": [
+                    "active"
+                  ]
+                },
+                {
+                  "title": "Nur wenn nicht aktiv: zu, aus",
+                  "enum": [
+                    "inactive"
+                  ]
+                },
+                {
+                  "title": "Nur über einem Grenzwert",
+                  "enum": [
+                    "above"
+                  ]
+                },
+                {
+                  "title": "Nur unter einem Grenzwert",
+                  "enum": [
+                    "below"
+                  ]
+                }
+              ]
+            },
+            "limit": {
+              "title": "Grenzwert",
+              "type": "number",
+              "placeholder": "25",
+              "description": "In der Einheit, die die Uhr anzeigt. Die Seite bleibt noch 30 Sekunden, nachdem der Wert zurück ist.",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && ['above', 'below'].includes(model.values[arrayIndices].showWhen);"
+              }
+            },
+            "clocks": {
+              "title": "Nur auf diesen Uhren",
+              "type": "string",
+              "placeholder": "Alle Uhren",
+              "description": "Bei mehreren Uhren tippst du sie oben auf dieser Seite unter „Uhren wählen“ an. Dieses Feld zeigt die Auswahl. Leer heißt alle Uhren."
+            },
+            "source": {
+              "title": "Technischer Name",
+              "type": "string",
+              "readonly": true,
+              "description": "Sagt dem Plugin, welcher Wert das ist. Bitte nicht ändern."
+            }
+          }
+        }
+      },
+      "messages": {
+        "title": "Meldungen",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "placeholder": "Haustür",
+              "description": "Name des Schalters in der Home-App. Wenn du ihn änderst, entsteht ein neuer Schalter, den du deinen Automationen erneut hinzufügen musst."
+            },
+            "text": {
+              "title": "Text",
+              "type": "string",
+              "placeholder": "Jemand ist an der Tür",
+              "description": "Der Text, den die Uhr anzeigt."
+            },
+            "color": {
+              "title": "Textfarbe",
+              "type": "string",
+              "default": "default",
+              "oneOf": [
+                {
+                  "title": "Wie auf der Uhr eingestellt",
+                  "enum": [
+                    "default"
+                  ]
+                },
+                {
+                  "title": "Weiß",
+                  "enum": [
+                    "#FFFFFF"
+                  ]
+                },
+                {
+                  "title": "Rot",
+                  "enum": [
+                    "#FF0000"
+                  ]
+                },
+                {
+                  "title": "Orange",
+                  "enum": [
+                    "#FF8800"
+                  ]
+                },
+                {
+                  "title": "Gelb",
+                  "enum": [
+                    "#FFFF00"
+                  ]
+                },
+                {
+                  "title": "Grün",
+                  "enum": [
+                    "#00FF00"
+                  ]
+                },
+                {
+                  "title": "Hellblau",
+                  "enum": [
+                    "#00CCFF"
+                  ]
+                },
+                {
+                  "title": "Blau",
+                  "enum": [
+                    "#0000FF"
+                  ]
+                },
+                {
+                  "title": "Lila",
+                  "enum": [
+                    "#AA00FF"
+                  ]
+                },
+                {
+                  "title": "Pink",
+                  "enum": [
+                    "#FF00AA"
+                  ]
+                },
+                {
+                  "title": "Eigene Farbe",
+                  "enum": [
+                    "custom"
+                  ]
+                }
+              ]
+            },
+            "customColor": {
+              "title": "Eigene Farbe",
+              "type": "string",
+              "placeholder": "#FF8800",
+              "condition": {
+                "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].color === 'custom';"
+              }
+            },
+            "icon": {
+              "title": "Icon",
+              "type": "string",
+              "default": "none",
+              "oneOf": [
+                {
+                  "title": "Kein Icon",
+                  "enum": [
+                    "none"
+                  ]
+                },
+                {
+                  "title": "Glocke",
+                  "enum": [
+                    "bell"
+                  ]
+                },
+                {
+                  "title": "Warnung",
+                  "enum": [
+                    "warning"
+                  ]
+                },
+                {
+                  "title": "Haken",
+                  "enum": [
+                    "ok"
+                  ]
+                },
+                {
+                  "title": "Tür offen",
+                  "enum": [
+                    "door-open"
+                  ]
+                },
+                {
+                  "title": "Tür zu",
+                  "enum": [
+                    "door-closed"
+                  ]
+                },
+                {
+                  "title": "Schloss offen",
+                  "enum": [
+                    "lock-open"
+                  ]
+                },
+                {
+                  "title": "Schloss zu",
+                  "enum": [
+                    "lock-closed"
+                  ]
+                },
+                {
+                  "title": "Post",
+                  "enum": [
+                    "mail"
+                  ]
+                },
+                {
+                  "title": "Waschmaschine",
+                  "enum": [
+                    "washer"
+                  ]
+                },
+                {
+                  "title": "Person",
+                  "enum": [
+                    "person"
+                  ]
+                },
+                {
+                  "title": "Person (gedimmt)",
+                  "enum": [
+                    "person-away"
+                  ]
+                },
+                {
+                  "title": "Haus",
+                  "enum": [
+                    "home"
+                  ]
+                },
+                {
+                  "title": "Herz",
+                  "enum": [
+                    "heart"
+                  ]
+                },
+                {
+                  "title": "Lampe an",
+                  "enum": [
+                    "light-on"
+                  ]
+                },
+                {
+                  "title": "Lampe aus",
+                  "enum": [
+                    "light-off"
+                  ]
+                },
+                {
+                  "title": "Sonne",
+                  "enum": [
+                    "sun"
+                  ]
+                },
+                {
+                  "title": "Regen",
+                  "enum": [
+                    "rain"
+                  ]
+                },
+                {
+                  "title": "Thermometer",
+                  "enum": [
+                    "thermometer"
+                  ]
+                },
+                {
+                  "title": "Tropfen",
+                  "enum": [
+                    "drop"
+                  ]
+                },
+                {
+                  "title": "Flamme",
+                  "enum": [
+                    "flame"
+                  ]
+                },
+                {
+                  "title": "Schneeflocke",
+                  "enum": [
+                    "snowflake"
+                  ]
+                },
+                {
+                  "title": "Ventilator",
+                  "enum": [
+                    "fan"
+                  ]
+                },
+                {
+                  "title": "Luft",
+                  "enum": [
+                    "air"
+                  ]
+                },
+                {
+                  "title": "Rollladen",
+                  "enum": [
+                    "blind"
+                  ]
+                },
+                {
+                  "title": "Stecker",
+                  "enum": [
+                    "plug"
+                  ]
+                },
+                {
+                  "title": "Blitz",
+                  "enum": [
+                    "energy"
+                  ]
+                },
+                {
+                  "title": "Strom an",
+                  "enum": [
+                    "power"
+                  ]
+                },
+                {
+                  "title": "Strom aus",
+                  "enum": [
+                    "power-off"
+                  ]
+                },
+                {
+                  "title": "Batterie voll",
+                  "enum": [
+                    "battery-full"
+                  ]
+                },
+                {
+                  "title": "Batterie halb",
+                  "enum": [
+                    "battery-half"
+                  ]
+                },
+                {
+                  "title": "Batterie leer",
+                  "enum": [
+                    "battery-low"
+                  ]
+                },
+                {
+                  "title": "Messanzeige",
+                  "enum": [
+                    "gauge"
+                  ]
+                },
+                {
+                  "title": "Sanduhr",
+                  "enum": [
+                    "hourglass"
+                  ]
+                },
+                {
+                  "title": "Schild",
+                  "enum": [
+                    "shield"
+                  ]
+                },
+                {
+                  "title": "Eigenes Icon",
+                  "enum": [
+                    "custom"
+                  ]
+                }
+              ]
+            },
+            "customIcon": {
+              "title": "Eigenes Icon",
+              "type": "string",
+              "description": "Name oder Nummer eines Icons, das auf der Uhr gespeichert ist. Ohne passendes Icon wird nur der Text angezeigt.",
+              "condition": {
+                "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].icon === 'custom';"
+              }
+            },
+            "sound": {
+              "title": "Ton",
+              "type": "string",
+              "description": "Name eines Tons, der auf der Uhr gespeichert ist. Einfacher wählst du ihn oben auf dieser Seite unter „Ton wählen“. Leer lassen für keinen Ton."
+            },
+            "duration": {
+              "title": "Dauer in Sekunden",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600,
+              "description": "Leer lassen, dann wird die Meldung angezeigt, bis der Text einmal durchgelaufen ist."
+            },
+            "important": {
+              "title": "Wichtig",
+              "type": "boolean",
+              "default": false,
+              "description": "Wird auch in der Ruhezeit und bei ausgeschaltetem Display angezeigt. Das Display leuchtet dann für die Meldung auf. Eine wichtige Meldung ersetzt die gerade angezeigte."
+            },
+            "stay": {
+              "title": "Bleibt, bis der Schalter ausgeschaltet wird",
+              "type": "boolean",
+              "default": false,
+              "description": "Die Meldung erscheint einmal wie gewohnt. Danach bleibt sie als Seite zwischen den anderen Apps auf der Uhr, bis du ihren Schalter in der Home-App ausschaltest."
+            },
+            "clocks": {
+              "title": "Nur auf diesen Uhren",
+              "type": "string",
+              "placeholder": "Alle Uhren",
+              "description": "Bei mehreren Uhren tippst du sie oben auf dieser Seite unter „Uhren wählen“ an. Dieses Feld zeigt die Auswahl. Leer heißt alle Uhren."
+            }
+          }
+        }
+      },
+      "quietHours": {
+        "title": "Ruhezeit",
+        "type": "object",
+        "description": "In dieser Zeit werden nur wichtige Meldungen angezeigt. Das Display selbst wird nicht geschaltet. Leer lassen für keine Ruhezeit.",
+        "properties": {
+          "start": {
+            "title": "Von",
+            "type": "string",
+            "placeholder": "22:00",
+            "pattern": "^$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "end": {
+            "title": "Bis",
+            "type": "string",
+            "description": "In dieser Zeit werden nur wichtige Meldungen angezeigt. Für keine Ruhezeit beide Uhrzeiten löschen.",
+            "placeholder": "07:00",
+            "pattern": "^$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$"
+          }
+        }
+      },
+      "homebridgeLogin": {
+        "title": "Matter-Geräte",
+        "type": "object",
+        "properties": {
+          "username": {
+            "title": "Homebridge-Benutzername",
+            "type": "string",
+            "description": "Nur nötig für Werte von Geräten, die ein Plugin über Matter anbietet. Lege dafür in der Homebridge-Oberfläche einen eigenen Benutzer an, ohne Administratorrechte und ohne Zwei-Faktor-Anmeldung."
+          },
+          "password": {
+            "title": "Homebridge-Passwort",
+            "type": "string",
+            "description": "Es wird in der config.json von Homebridge gespeichert."
+          }
+        }
+      },
+      "language": {
+        "title": "Sprache auf der Uhr",
+        "type": "string",
+        "default": "en",
+        "description": "Für Wörter wie offen und zu und für Dezimalpunkt oder -komma.",
+        "oneOf": [
+          {
+            "title": "Englisch",
+            "enum": [
+              "en"
+            ]
+          },
+          {
+            "title": "Deutsch",
+            "enum": [
+              "de"
+            ]
+          }
+        ]
+      },
+      "temperatureUnit": {
+        "title": "Temperatur",
+        "type": "string",
+        "default": "celsius",
+        "oneOf": [
+          {
+            "title": "Celsius",
+            "enum": [
+              "celsius"
+            ]
+          },
+          {
+            "title": "Fahrenheit",
+            "enum": [
+              "fahrenheit"
+            ]
+          }
+        ]
+      },
+      "debug": {
+        "title": "Debug-Protokoll",
+        "type": "boolean",
+        "default": false,
+        "description": "Zeigt im Log, welche Werte gefunden wurden, was an die Uhren gesendet wird und warum eine Seite nicht angezeigt wird. Passwörter stehen dort nie."
+      }
+    }
+  },
+  "layout": [
+    {
+      "key": "clocks",
+      "type": "array",
+      "title": "Uhren",
+      "buttonText": "Uhr hinzufügen",
+      "items": [
+        {
+          "type": "div",
+          "items": [
+            "clocks[].name",
+            "clocks[].host",
+            "clocks[].brightness",
+            "clocks[].sensors",
+            "clocks[].lightLevel",
+            {
+              "type": "fieldset",
+              "title": "Login (optional)",
+              "expandable": true,
+              "expanded": false,
+              "items": [
+                "clocks[].username",
+                {
+                  "key": "clocks[].password",
+                  "type": "password"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "values",
+      "type": "array",
+      "title": "Werte auf der Uhr",
+      "buttonText": "Leere Zeile hinzufügen",
+      "items": [
+        {
+          "type": "div",
+          "items": [
+            "values[].title",
+            "values[].showLabel",
+            {
+              "key": "values[].label",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].showLabel !== false;"
+              }
+            },
+            "values[].color",
+            {
+              "key": "values[].customColor",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].color === 'custom';"
+              }
+            },
+            "values[].icon",
+            {
+              "key": "values[].customIcon",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
+              }
+            },
+            "values[].showWhen",
+            {
+              "key": "values[].limit",
+              "type": "number",
+              "condition": {
+                "functionBody": "return model.values && model.values[arrayIndices] && ['above', 'below'].includes(model.values[arrayIndices].showWhen);"
+              }
+            },
+            "values[].clocks",
+            {
+              "type": "fieldset",
+              "title": "Technischer Name",
+              "expandable": true,
+              "expanded": false,
+              "items": [
+                "values[].source"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "messages",
+      "type": "array",
+      "title": "Meldungen",
+      "buttonText": "Meldung hinzufügen",
+      "items": [
+        {
+          "type": "div",
+          "items": [
+            "messages[].name",
+            "messages[].text",
+            "messages[].color",
+            {
+              "key": "messages[].customColor",
+              "condition": {
+                "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].color === 'custom';"
+              }
+            },
+            "messages[].icon",
+            {
+              "key": "messages[].customIcon",
+              "condition": {
+                "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].icon === 'custom';"
+              }
+            },
+            "messages[].sound",
+            {
+              "key": "messages[].duration",
+              "type": "number"
+            },
+            "messages[].important",
+            "messages[].stay",
+            "messages[].clocks"
+          ]
+        }
+      ]
+    },
+    "language",
+    {
+      "type": "fieldset",
+      "title": "Ruhezeit",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        {
+          "key": "quietHours.start",
+          "type": "time"
+        },
+        {
+          "key": "quietHours.end",
+          "type": "time"
+        }
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Matter-Geräte",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "homebridgeLogin.username",
+        {
+          "key": "homebridgeLogin.password",
+          "type": "password"
+        }
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Erweitert",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "temperatureUnit",
+        "name",
+        "debug"
+      ]
+    }
+  ],
+  "customUi": true
+}

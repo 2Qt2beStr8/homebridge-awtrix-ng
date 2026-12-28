@@ -185,3 +185,15 @@ test('reads when a value is shown', () => {
   assert.equal(missing.values[0]?.condition, undefined);
   assert.match(missing.problems[0] ?? '', /the limit is missing/);
 });
+
+test('has a German settings form with the same fields as the English one', () => {
+  const read = (path: string): unknown => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
+  const texts = new Set(['title', 'description', 'placeholder', 'buttonText', 'headerDisplay']);
+  /** The form without everything that is translated. A field that is missing in one of the files makes them different. */
+  const shape = (value: unknown): unknown => Array.isArray(value)
+    ? value.map(shape)
+    : typeof value === 'object' && value !== null
+      ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, texts.has(key) && typeof item === 'string' ? '' : shape(item)]))
+      : value;
+  assert.deepEqual(shape(read('i18n/config.schema.de.json')), shape(read('config.schema.json')));
+});

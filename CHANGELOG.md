@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.1-beta.3
+
+- The settings page is in German if the language of the Homebridge UI is set to German, and in English for every other language.
+
 ## 1.1.1-beta.2
 
 - Fixed: after an unexpected error, a clock got no pages any more until the restart of Homebridge.
