@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { HomebridgePluginUiServer, RequestError } from '@homebridge/plugin-ui-utils';
 import { ClockClient } from '../dist/client.js';
 import { readLogin, readSettings } from '../dist/config.js';
@@ -16,6 +17,7 @@ class AwtrixUiServer extends HomebridgePluginUiServer {
     this.onRequest('/values', this.values.bind(this));
     this.onRequest('/clocks', () => searchClocks());
     this.onRequest('/sounds', this.sounds.bind(this));
+    this.onRequest('/german-form', async () => JSON.parse(await readFile(new URL('../i18n/config.schema.de.json', import.meta.url), 'utf8')));
     this.ready();
   }
 

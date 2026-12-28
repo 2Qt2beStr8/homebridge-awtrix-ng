@@ -14,7 +14,6 @@
   .clocks-buttons .btn { min-height: 2.75rem; margin: 0; overflow-wrap: anywhere; }
 </style>
 
-<p id="language-hint" class="alert alert-info" hidden>Das Formular weiter unten ist auf Englisch, weil die Sprache in Homebridge auf „Automatisch“ steht. Stelle in den Einstellungen der Homebridge-Oberfläche die Sprache auf „Deutsch“.</p>
 <h5 data-de="Uhren suchen">Find your clocks</h5>
 <p data-de="Uhren mit AWTRIX NG im selben Netzwerk werden von selbst gefunden.">Clocks with AWTRIX NG in the same network are found by themselves.</p>
 <button id="found-load" type="button" class="btn btn-primary" data-de="Uhren suchen">Find clocks</button>
@@ -131,8 +130,6 @@
     }
     search.placeholder = search.dataset.dePlaceholder;
     search.setAttribute('aria-label', search.dataset.deAriaLabel);
-    // The form below comes from config.schema.json. Homebridge only translates it if German is set, not if it follows the browser.
-    document.getElementById('language-hint').hidden = homebridge.serverEnv?.env?.lang === 'de';
   };
 
   const setStatus = (message, isError = false) => {
@@ -175,6 +172,66 @@
   };
   const chosenIn = blocks => rowsOf(blocks[0], 'values');
 
+  /*
+   * Homebridge shows i18n/config.schema.de.json by itself if its language is set to German. If the language is set to
+   * "Auto", it always takes the English form, also in a German browser. In this case the German form is shown from here.
+   */
+  let germanForm;
+  let openedForm;
+  let saving = Promise.resolve();
+
+  const openGermanForm = async () => {
+    const [block] = await readBlocks();
+    const form = homebridge.createForm(germanForm, block);
+    openedForm = form;
+    let known = Object.keys(block);
+    form.onChange(data => {
+      saving = saving.then(async () => {
+        // A form that has been replaced must not bring back old settings.
+        if (form !== openedForm) {
+          return;
+        }
+        // Homebridge merges an update into the old settings, so a field that was emptied has to be named.
+        const emptied = Object.fromEntries(known.filter(key => !(key in data) && key !== 'platform' && key !== '_bridge').map(key => [key, undefined]));
+        known = [...new Set([...known, ...Object.keys(data)])];
+        const blocks = await readBlocks();
+        blocks[0] = { ...blocks[0], ...emptied, ...data, platform: PLATFORM };
+        await homebridge.updatePluginConfig(blocks);
+        await renderChoices();
+      }).catch(error => setStatus(error?.message || tr('The settings could not be changed.', 'Die Einstellungen konnten nicht geändert werden.'), true));
+    });
+  };
+
+  const writeBlocks = async blocks => {
+    await homebridge.updatePluginConfig(blocks);
+    // The form of Homebridge updates itself. The own one has to be opened again.
+    if (germanForm) {
+      await openGermanForm();
+    }
+  };
+
+  const showForm = async () => {
+    if (german) {
+      try {
+        const shown = await homebridge.getPluginConfigSchema();
+        const own = await homebridge.request('/german-form');
+        if (shown.headerDisplay !== own.headerDisplay) {
+          // The hidden settings of a child bridge are added by Homebridge.
+          if (shown.schema.properties._bridge) {
+            own.schema.properties._bridge = shown.schema.properties._bridge;
+          }
+          germanForm = own;
+          await openGermanForm();
+          return;
+        }
+      } catch {
+        // Better the English form than none.
+        germanForm = undefined;
+      }
+    }
+    homebridge.showSchemaForm();
+  };
+
   const asText = value => typeof value === 'string' ? value.trim() : '';
   /** Compares names the way the plugin does, see homeName in config.ts. */
   const plain = name => name
@@ -198,7 +255,7 @@
           ? []
           : names.filter(item => item === name ? !before.includes(item) : before.includes(item));
         entry.clocks = after.length === names.length ? '' : after.join(', ');
-        await homebridge.updatePluginConfig(blocks);
+        await writeBlocks(blocks);
         clocksStatus.textContent = `${asText(entry.title) || asText(entry.name)}: ${entry.clocks || tr('all clocks', 'alle Uhren')}. ${tr('Tap Save at the bottom.', 'Tippe unten auf Speichern.')}`;
       }
       await renderChoices();
@@ -215,7 +272,7 @@
       // The form below can have changed in the meantime.
       if (entry && (asText(entry.title) || asText(entry.name)) === title) {
         blocks[0][kind] = entries.filter(item => item !== entry);
-        await homebridge.updatePluginConfig(blocks);
+        await writeBlocks(blocks);
         clocksStatus.textContent = tr(`Deleted: ${title}. Tap Save at the bottom. To keep it, close this page without saving.`, `Gelöscht: ${title}. Tippe unten auf Speichern. Zum Behalten die Seite ohne Speichern schließen.`);
       }
       await renderChoices();
@@ -310,7 +367,7 @@
         const name = newName(block, clock);
         // The form can add empty rows. They are dropped here.
         block.clocks = [...rowsOf(block, 'clocks').filter(item => asText(item?.name) || asText(item?.host)), { name, host: clock.host, brightness: true, sensors: true, lightLevel: false }];
-        await homebridge.updatePluginConfig(blocks);
+        await writeBlocks(blocks);
         foundStatus.textContent = [
           tr(`Added: ${name}. You can change the name below under Clocks.`, `Hinzugefügt: ${name}. Den Namen kannst du unten unter Uhren ändern.`),
           clock.needsLogin ? tr('This clock has a login. Enter it there, too.', 'Diese Uhr hat einen Login. Trage ihn dort auch ein.') : '',
@@ -373,7 +430,7 @@
       const entry = rowsOf(blocks[0], 'messages')[index];
       if (entry) {
         entry.sound = sound;
-        await homebridge.updatePluginConfig(blocks);
+        await writeBlocks(blocks);
         soundsStatus.textContent = `${asText(entry.name)}: ${sound || tr('no sound', 'kein Ton')}. ${tr('Tap Save at the bottom.', 'Tippe unten auf Speichern.')}`;
       }
       await renderSounds();
@@ -462,7 +519,7 @@
         ? chosen.filter(value => value?.source !== item.source)
         // The form can add empty rows. They are dropped here.
         : [...chosen.filter(value => value?.source), { title: `${item.device}: ${valueName(item.value)}`, showLabel: true, label: item.device, color: 'default', icon: 'auto', source: item.source }];
-      await homebridge.updatePluginConfig(blocks);
+      await writeBlocks(blocks);
       const what = `${item.device}, ${valueName(item.value)}`;
       setStatus(remove
         ? tr(`Removed: ${what}. Tap Save at the bottom.`, `Entfernt: ${what}. Tippe unten auf Speichern.`)
@@ -552,7 +609,7 @@
     } catch (error) {
       setStatus(error?.message || tr('The plugin settings could not be loaded.', 'Die Plugin-Einstellungen konnten nicht geladen werden.'), true);
     }
-    homebridge.showSchemaForm();
+    await showForm();
   });
 })();
 </script>

@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.1-beta.4
+
+- The complete settings page is also in German if the language of the Homebridge UI is "Auto" and the browser is German.
+
 ## 1.1.1-beta.3
 
 - The settings page is in German if the language of the Homebridge UI is set to German, and in English for every other language.
