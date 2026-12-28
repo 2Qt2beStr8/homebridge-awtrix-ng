@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.1-beta.1
+
+- Fixed: the clock could keep showing the value of a Matter device that had been removed or set up again. The plugin now drops such values and reads the Matter devices again every five minutes.
+- The description of the plugin in the Homebridge UI no longer ends with a cut-off "Issues:".
+
 ## 1.1.0
 
 The plugin is now verified by Homebridge. All new features have been tested on a real clock.

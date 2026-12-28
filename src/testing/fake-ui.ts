@@ -101,7 +101,9 @@ export class FakeUi {
       this.requests += 1;
       this.emit('accessories-data', [{ protocol: 'hap', uniqueId: 'x' }]);
       this.emit('matter-accessories-ready-for-control');
-      this.emit('accessories-data', this.devices);
+      if (this.devices.length > 0) {
+        this.emit('accessories-data', this.devices);
+      }
     }
   }
 

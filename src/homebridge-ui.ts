@@ -31,8 +31,13 @@ const TIMEOUT_MS = 10_000;
 /** Homebridge needs a moment after the start until its Matter devices are ready. */
 const START_MS = 10_000;
 const RETRY_MS = 60_000;
-/** After the second try, missing devices are requested less often. */
+/**
+ * How often the devices are read again. A device can disappear without any message, for example when its bridge
+ * restarts. After the second try, missing devices are requested this rarely, too.
+ */
 const SEARCH_MS = 300_000;
+/** The list of all devices follows right after the message that it is ready. */
+const SETTLE_MS = 2_000;
 /** Without any message for this long, the connection is dead. The web interface sends a ping every 25 seconds. */
 const SILENCE_MS = 90_000;
 const NAMESPACE = '/accessories,';
@@ -226,6 +231,9 @@ export class MatterHome {
   private timer: NodeJS.Timeout | undefined;
   private stopped = false;
   private searches = 0;
+  private settle: NodeJS.Timeout | undefined;
+  /** The values in the list that is arriving. Undefined while no complete list is expected. */
+  private seen: Set<string> | undefined;
 
   /** @param wanted Source of every value and the name for the log. */
   constructor(
@@ -242,6 +250,7 @@ export class MatterHome {
   stop(): void {
     this.stopped = true;
     clearTimeout(this.timer);
+    clearTimeout(this.settle);
     this.connection?.close();
   }
 
@@ -253,7 +262,7 @@ export class MatterHome {
     try {
       const connection = await UiConnection.open(this.access, this.login, {
         devices: services => this.store(services),
-        ready: () => this.check(),
+        ready: () => this.collect(),
         closed: () => this.lost(),
       });
       if (this.stopped) {
@@ -283,6 +292,8 @@ export class MatterHome {
   /** The values are not current any more. */
   private lost(): void {
     this.connection = undefined;
+    clearTimeout(this.settle);
+    this.seen = undefined;
     this.readings.clear();
     if (!this.stopped) {
       this.log.debug('Matter devices: the connection to the web interface of Homebridge was closed. Trying again in a minute.');
@@ -295,28 +306,53 @@ export class MatterHome {
     for (const { source, reading } of services.flatMap(matterValues)) {
       if (this.wanted.has(source)) {
         this.readings.set(source, reading);
+        this.seen?.add(source);
       }
     }
     if (this.readings.size !== before) {
-      const missing = [...this.wanted].filter(([source]) => !this.readings.has(source)).map(([, name]) => name);
-      this.log.debug(`Matter devices: ${this.readings.size} of ${this.wanted.size} chosen values read.${missingText(missing)}`);
+      this.count();
     }
   }
 
-  /** While values are missing, the devices are requested again. A bridge can be slow to start. */
+  private count(): void {
+    const missing = [...this.wanted].filter(([source]) => !this.readings.has(source)).map(([, name]) => name);
+    this.log.debug(`Matter devices: ${this.readings.size} of ${this.wanted.size} chosen values read.${missingText(missing)}`);
+  }
+
+  /**
+   * All devices follow now. Values that are not among them belong to a device that is gone. The web interface sends
+   * no list at all when there is no Matter device any more, so the end of the list is a short pause.
+   */
+  private collect(): void {
+    clearTimeout(this.settle);
+    this.seen = new Set();
+    this.settle = setTimeout(() => {
+      const gone = [...this.readings.keys()].filter(source => !this.seen?.has(source));
+      this.seen = undefined;
+      gone.forEach(source => this.readings.delete(source));
+      if (gone.length > 0) {
+        this.count();
+      }
+      this.check();
+    }, SETTLE_MS);
+  }
+
+  /** The devices are requested again, sooner while values are missing. A bridge can be slow to start. */
   private check(): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       const missing = [...this.wanted].filter(([source]) => !this.readings.has(source));
-      if (missing.length === 0 || this.stopped) {
+      if (this.stopped) {
         return;
       }
-      this.searches += 1;
+      if (missing.length > 0) {
+        this.searches += 1;
+      }
       if (this.searches > 1) {
         missing.forEach(([, name]) => this.say(`Value "${name}" was not found among the Matter devices of Homebridge. If the device was set up again, choose the value again in the plugin settings.`));
       }
       this.connection?.request();
-    }, this.searches < 2 ? RETRY_MS : SEARCH_MS);
+    }, this.searches < 2 && this.readings.size < this.wanted.size ? RETRY_MS : SEARCH_MS);
   }
 
   private say(message: string): void {

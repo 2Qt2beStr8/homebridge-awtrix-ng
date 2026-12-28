@@ -81,6 +81,25 @@ test('keeps the values of Matter devices up to date', async t => {
   await until(() => home.get(power) === undefined, 'old values are forgotten');
 });
 
+test('forgets the values of devices that are not in a new list', async t => {
+  const { ui, access } = await setup(t);
+  const other = 'matter:other/electricalPowerMeasurement/activePower';
+  ui.devices = [plug(5), plug(7, 'other')];
+  const { home } = watch(t, access, [power, other]);
+  await until(() => home.get(power) !== undefined && home.get(other) !== undefined, 'both values');
+
+  // One device was removed.
+  ui.devices = [plug(6)];
+  ui.emit('matter-accessories-reload-required');
+  await until(() => home.get(other) === undefined, 'the removed device is forgotten');
+  assert.equal(home.get(power)?.value, 6);
+
+  // The last one was removed: the web interface sends no list then.
+  ui.devices = [];
+  ui.emit('matter-accessories-reload-required');
+  await until(() => home.get(power) === undefined, 'no device is left');
+});
+
 test('connects again after a while', async t => {
   const { ui, access } = await setup(t);
   ui.devices = [plug(5)];
