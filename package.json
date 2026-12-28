@@ -1,7 +1,7 @@
 {
   "name": "@2qt2bestr8/homebridge-awtrix-ng",
   "displayName": "AWTRIX NG",
-  "version": "1.1.1-beta.1",
+  "version": "1.1.1-beta.2",
   "description": "Homebridge plugin for Ulanzi TC001 and TC002 pixel clocks running AWTRIX NG.",
   "license": "MIT",
   "author": "2Qt2beStr8",

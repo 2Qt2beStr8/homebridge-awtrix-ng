@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.1-beta.2
+
+- Fixed: after an unexpected error, a clock got no pages any more until the restart of Homebridge.
+- Fixed: a page that the clock refuses (for example because of a wrong icon name) was sent again every five seconds. It is now tried again after two minutes.
+- Fixed: a clock with a name longer than 64 characters could not be chosen for values and messages.
+
 ## 1.1.1-beta.1
 
 - Fixed: the clock could keep showing the value of a Matter device that had been removed or set up again. The plugin now drops such values and reads the Matter devices again every five minutes.

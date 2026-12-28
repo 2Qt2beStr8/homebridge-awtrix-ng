@@ -46,6 +46,8 @@ export function toPage(value: ValueSettings, reading: Reading | undefined, forma
 export class ClockPages {
   private readonly sent = new Map<string, { text: string; icon: string | undefined; at: number }>();
   private readonly reported = new Set<string>();
+  /** When the clock refused a page. It is not asked again right away. */
+  private readonly refused = new Map<string, number>();
   /** Pages that are certainly not on the clock, because their condition is not met. */
   private readonly hidden = new Set<string>();
   /** When the condition of a page was last met. */
@@ -77,6 +79,7 @@ export class ClockPages {
   /** The clock has lost all pages, because it has restarted. They are sent again with the next update. */
   reset(): void {
     this.sent.clear();
+    this.refused.clear();
   }
 
   /** Sends what is new or due, and removes what is no longer wanted. */
@@ -117,19 +120,22 @@ export class ClockPages {
       return this.hide(name);
     }
     const last = this.sent.get(name);
-    if (!page || (last?.text === page.text && last.icon === page.icon && now - last.at < REPEAT_MS)) {
+    if (!page || now - (this.refused.get(name) ?? -Infinity) < REPEAT_MS
+      || (last?.text === page.text && last.icon === page.icon && now - last.at < REPEAT_MS)) {
       return true;
     }
     this.hidden.delete(name);
     this.sent.set(name, { text: page.text, icon: page.icon, at: now });
     try {
       await this.client.showPage(name, page);
+      this.refused.delete(name);
       this.note(name, `${label} is shown: ${page.text}`);
     } catch (error) {
       this.sent.delete(name);
       if (!(error instanceof ClockError) || error.kind !== 'refused') {
         return false;
       }
+      this.refused.set(name, now);
       const problem = `${label} cannot be shown: ${error.message}.`;
       if (!this.reported.has(problem)) {
         this.reported.add(problem);
@@ -165,6 +171,7 @@ export class ClockPages {
       return true;
     }
     this.sent.delete(page);
+    this.refused.delete(page);
     try {
       await this.client.removePage(page);
       this.hidden.add(page);

@@ -52,6 +52,7 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
   private values: HomeValues | undefined;
   private matter: MatterHome | undefined;
   private stopped = false;
+  private readonly pageProblems = new Set<string>();
 
   private readonly log: Log;
 
@@ -173,9 +174,19 @@ export class AwtrixPlatform implements DynamicPlatformPlugin {
       return;
     }
     clock.updatingPages = true;
-    await clock.pages.update(source => this.values?.get(source) ?? this.matter?.get(source), message => this.switches.some(item => item.message === message && item.isOn));
-    clock.updatingPages = false;
-    this.rememberPages(clock);
+    try {
+      await clock.pages.update(source => this.values?.get(source) ?? this.matter?.get(source), message => this.switches.some(item => item.message === message && item.isOn));
+      this.rememberPages(clock);
+    } catch (error) {
+      // An unexpected error must not end the pages for good. The next round tries again.
+      const problem = `${clock.settings.name}: the pages could not be updated: ${describe(error)}.`;
+      if (!this.pageProblems.has(problem)) {
+        this.pageProblems.add(problem);
+        this.log.warn(problem);
+      }
+    } finally {
+      clock.updatingPages = false;
+    }
   }
 
   private stop(): void {

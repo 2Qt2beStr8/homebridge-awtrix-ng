@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
+import { ClockPages } from './pages.js';
 import { FakeHomebridge, until } from './testing/fake-api.js';
 import { FakeClock } from './testing/fake-clock.js';
 import { FakeHome } from './testing/fake-home.js';
@@ -39,6 +40,23 @@ test('shows a TC001 as a light with temperature and humidity', async t => {
   assert.equal(await home.read('Kitchen', 'AccessoryInformation', 'SerialNumber'), 'a4cf12ab34cd');
   assert.equal(await home.read('Kitchen', 'AccessoryInformation', 'FirmwareRevision'), '1.3.0');
   assert.throws(() => home.characteristic('Kitchen', 'LightSensor', 'CurrentAmbientLightLevel'));
+});
+
+test('goes on sending pages after an unexpected error', async t => {
+  const { clock, home } = await setup(t);
+  let calls = 0;
+  t.mock.method(ClockPages.prototype, 'update', async () => {
+    calls += 1;
+    throw new Error('boom');
+  });
+  home.start({ clocks: [{ name: 'Kitchen', host: clock.host }], messages: [{ name: 'Door', text: 'Ding', stay: true }] });
+  await connected(home);
+  // A switch that changes updates the pages right away.
+  await home.write('Door', 'Switch', 'On', true);
+  await until(() => calls > 0, 'the pages are updated');
+  await home.write('Door', 'Switch', 'On', false);
+  await until(() => calls > 1, 'the pages are tried again');
+  assert.equal(home.lines.filter(line => line.includes('the pages could not be updated: boom')).length, 1);
 });
 
 test('shows a TC002 without sensors', async t => {

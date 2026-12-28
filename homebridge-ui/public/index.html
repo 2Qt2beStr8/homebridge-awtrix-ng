@@ -113,6 +113,7 @@
   const plain = name => name
     .replace(/[^\p{L}\p{N}\p{Zs}’'&!._:;()/,-]+/gu, ' ')
     .replace(/\s+/g, ' ')
+    .slice(0, 64)
     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
   const clockNames = block => [...new Set(rowsOf(block, 'clocks').map(clock => plain(asText(clock?.name))).filter(Boolean))];
   /** An empty list means all clocks. */

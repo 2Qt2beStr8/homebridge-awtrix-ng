@@ -67,7 +67,9 @@ test('tries again after a failure, and reports a refused page once', async () =>
   await pages.update(() => temperature(1), never, 10_000);
   assert.deepEqual(warnings, ['Value "a" cannot be shown: storage full.', 'Value "b" cannot be shown: storage full.']);
   state.error = undefined;
-  await pages.update(() => temperature(1), never, 15_000);
+  await pages.update(() => temperature(2), never, 15_000);
+  assert.equal(shown.length, 0, 'a refused page is not sent again every few seconds');
+  await pages.update(() => temperature(2), never, 10_000 + REPEAT_MS);
   assert.equal(shown.length, 2);
 });
 
