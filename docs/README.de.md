@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../logo.png" alt="Logo: eine Pixeluhr mit einer Sprechblase darüber" width="128">
+  <img src="../logo.png" alt="Logo: eine Pixeluhr mit einer Sprechblase darüber" width="160">
 </p>
 
 # AWTRIX NG für Homebridge
