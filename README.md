@@ -5,7 +5,7 @@
 <br>
 
 <p align="center">
-  <img src="logo.png" alt="Logo: a pixel clock with a speech bubble above it" width="128">
+  <img src="logo.png" alt="Logo: a pixel clock with a speech bubble above it" width="160">
 </p>
 
 <p align="center">
