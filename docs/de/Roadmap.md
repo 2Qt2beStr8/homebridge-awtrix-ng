@@ -13,7 +13,7 @@ Hier steht, wohin sich AWTRIX NG für Homebridge entwickeln soll. Die Reihenfolg
 | **Icons inklusive** | Fertig | Das Plugin wählt ein passendes Icon und schickt es mit. |
 | **Tests an echten Uhren** | Fertig | Werte, Icons, Töne, Nachtruhe und wichtige Meldungen auf TC001 und TC002. |
 | **Stabile Version 1.0.0** | Fertig | Mit Auswahl der Uhren für jeden Wert und jede Meldung. |
-| **Von Homebridge verifiziert** | Fertig | Das Homebridge-Team hat das Plugin geprüft. |
+| **Certified by Homebridge** | Fertig | Das Homebridge-Team hat das Plugin geprüft. |
 | **Seiten nur bei Bedarf** | Fertig | Einen Wert nur zeigen, wenn eine Bedingung erfüllt ist. |
 | **Meldungen, die bleiben** | Fertig | So lange, wie ihr Schalter eingeschaltet ist. |
 | **Uhren von selbst finden** | Fertig | Die IP-Adresse muss nicht mehr eingetippt werden. |

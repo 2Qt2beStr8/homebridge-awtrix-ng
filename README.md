@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/homebridge/homebridge/wiki/Verified-Plugins"><img alt="Verified by Homebridge" src="https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=for-the-badge&logoColor=%23FFFFFF&logo=homebridge"></a>
+  <a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge"><img alt="Certified by Homebridge" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-awtrix-ng.json&amp;style=for-the-badge&amp;logo=homebridge&amp;logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -282,7 +282,7 @@ The plugin is free and stays free. If you like it, you can [buy me a coffee with
 
 ## Disclaimer and license
 
-- This is an independent hobby project. It is **not an official product of Ulanzi, AWTRIX, Apple or Homebridge**. None of them is involved in it or is responsible for it. "Verified" means that the Homebridge team has checked the plugin against its [requirements](https://github.com/homebridge/homebridge/wiki/Verified-Plugins).
+- This is an independent hobby project. It is **not an official product of Ulanzi, AWTRIX, Apple or Homebridge**. None of them is involved in it or is responsible for it. "Certified by Homebridge" means that the plugin passed the automatic checks of the Homebridge team and that they have looked at it, see their [requirements](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge).
 - Ulanzi, AWTRIX, AWTRIX NG, Apple, Apple Home, HomeKit, Matter, Homebridge and all other product and company names belong to their respective owners. They are only used to describe what the plugin works with.
 - The plugin contains no code, fonts, icons or logos of Ulanzi or AWTRIX NG. Its logo and icons were drawn for this project.
 - The firmware AWTRIX NG is not part of this plugin. It has its own [license](https://github.com/Blueforcer/awtrix-ng/blob/main/LICENSE.md), and you install it at your own risk.

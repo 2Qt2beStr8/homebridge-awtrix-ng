@@ -4,9 +4,11 @@
 
 # AWTRIX NG für Homebridge
 
-🇬🇧 [English version](../README.md)
+<p align="center">
+  <a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge"><img alt="Certified by Homebridge" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-awtrix-ng.json&amp;style=for-the-badge&amp;logo=homebridge&amp;logoColor=white"></a>
+</p>
 
-[![Von Homebridge verifiziert](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=for-the-badge&logoColor=%23FFFFFF&logo=homebridge)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+🇬🇧 [English version](../README.md)
 
 Mit diesem Plugin für [Homebridge](https://homebridge.io) kommt deine Ulanzi-Pixeluhr in **Apple Home**, und dein Zuhause auf die Uhr: Display schalten, Meldungen aus deinen Automationen anzeigen und Werte aller deiner Homebridge-Plugins auf der Uhr sehen. Es ist kostenlos und Open Source.
 
@@ -203,7 +205,7 @@ Das Plugin ist kostenlos und bleibt es auch. Wenn es dir gefällt, kannst du mir
 
 ## Hinweise und Lizenz
 
-- Dieses Plugin ist ein unabhängiges Hobbyprojekt. Es ist **kein offizielles Produkt von Ulanzi, AWTRIX, Apple oder Homebridge**. Keiner von ihnen ist daran beteiligt oder dafür verantwortlich. „Verifiziert“ heißt, dass das Homebridge-Team das Plugin nach seinen [Anforderungen](https://github.com/homebridge/homebridge/wiki/Verified-Plugins) geprüft hat.
+- Dieses Plugin ist ein unabhängiges Hobbyprojekt. Es ist **kein offizielles Produkt von Ulanzi, AWTRIX, Apple oder Homebridge**. Keiner von ihnen ist daran beteiligt oder dafür verantwortlich. „Certified by Homebridge“ heißt, dass das Plugin die automatischen Prüfungen des Homebridge-Teams bestanden hat und von ihm geprüft wurde, siehe die [Anforderungen](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge).
 - Ulanzi, AWTRIX, AWTRIX NG, Apple, Apple Home, HomeKit, Matter, Homebridge und alle anderen Produkt- und Firmennamen gehören ihren jeweiligen Inhabern. Sie werden nur genannt, um zu beschreiben, womit das Plugin funktioniert.
 - Das Plugin enthält keinen Code, keine Schriften, Icons oder Logos von Ulanzi oder AWTRIX NG. Logo und Icons wurden für dieses Projekt gezeichnet.
 - Die Firmware AWTRIX NG gehört nicht zu diesem Plugin. Sie hat eine eigene [Lizenz](https://github.com/Blueforcer/awtrix-ng/blob/main/LICENSE.md), und du installierst sie auf eigene Gefahr.

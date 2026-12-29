@@ -11,7 +11,7 @@ This roadmap describes the direction of AWTRIX NG for Homebridge. Priorities may
 - [x] **Icons included:** the plugin chooses a fitting icon and sends it along.
 - [x] **Tests on real clocks:** values, icons, sounds, quiet hours and important messages on a TC001 and a TC002.
 - [x] **Stable version 1.0.0**.
-- [x] **Verified by Homebridge**.
+- [x] **Certified by Homebridge**.
 - [x] **Pages only when they matter:** show a value only if a condition is met.
 - [x] **Clocks found by themselves:** no need to type the IP address.
 - [x] **Messages that stay** as long as their switch is on.
