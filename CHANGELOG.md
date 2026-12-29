@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.1
+
+- The complete settings page is now in German if Homebridge is shown in German, also if the language is "Auto" and the browser is German. All other languages get the English page.
+- Fixed: the clock could keep showing the value of a Matter device that had been removed or set up again.
+- Fixed: after an unexpected error, a clock got no pages any more until the restart of Homebridge.
+- Fixed: a page that the clock refuses (for example because of a wrong icon name) was sent again every five seconds. It is now tried again after two minutes.
+- Fixed: a clock with a name longer than 64 characters could not be chosen for values and messages.
+- The description of the plugin in the Homebridge UI no longer ends with a cut-off "Issues:".
+
+Your settings are kept.
+
 ## 1.1.1-beta.4
 
 - The complete settings page is also in German if the language of the Homebridge UI is "Auto" and the browser is German.
