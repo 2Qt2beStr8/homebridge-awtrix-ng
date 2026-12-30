@@ -10,6 +10,16 @@
 
 🇬🇧 [English version](../README.md)
 
+<p align="center">
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-awtrix-ng.svg?style=flat-square" alt="npm"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img src="https://img.shields.io/npm/dt/@2qt2bestr8/homebridge-awtrix-ng.svg?style=flat-square" alt="npm downloads"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-awtrix-ng/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/2Qt2beStr8/homebridge-awtrix-ng/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-awtrix-ng"><img src="https://img.shields.io/github/last-commit/2Qt2beStr8/homebridge-awtrix-ng.svg?style=flat-square" alt="GitHub last commit"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img src="https://img.shields.io/node/v/@2qt2bestr8/homebridge-awtrix-ng.svg?style=flat-square" alt="node"></a>
+    <a href="https://github.com/homebridge/homebridge"><img src="https://img.shields.io/badge/homebridge-1.8%20%7C%202.x-0E94D2?style=flat-square" alt="Homebridge 1.8 and 2.x"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-awtrix-ng/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@2qt2bestr8/homebridge-awtrix-ng.svg?style=flat-square" alt="license"></a>
+</p>
+
 Mit diesem Plugin für [Homebridge](https://homebridge.io) kommt deine Ulanzi-Pixeluhr in **Apple Home**, und dein Zuhause auf die Uhr: Display schalten, Meldungen aus deinen Automationen anzeigen und Werte aller deiner Homebridge-Plugins auf der Uhr sehen. Es ist kostenlos und Open Source.
 
 > [!IMPORTANT]
@@ -22,7 +32,11 @@ Mit diesem Plugin für [Homebridge](https://homebridge.io) kommt deine Ulanzi-Pi
   <img src="how-it-works.de.svg" alt="Das Plugin läuft in Homebridge, spricht in deinem Netzwerk mit der Uhr und zeigt sie in der Home-App. Auf Wunsch liest es Werte deiner anderen Plugins." width="640">
 </p>
 
-**Inhalt:** [Funktionen](#das-kann-das-plugin) · [Bald verfügbar](#bald-verfügbar) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Meldungen](#meldungen) · [Werte auf der Uhr](#werte-auf-der-uhr) · [Icons](#icons) · [Gut zu wissen](#gut-zu-wissen) · [Sicherheit](#sicherheit) · [Hilfe](#hilfe-bei-problemen) · [Teststand](#teststand) · [Roadmap](de/Roadmap.md)
+**Inhalt:** [Wozu?](#wozu) · [Funktionen](#das-kann-das-plugin) · [Bald verfügbar](#bald-verfügbar) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Meldungen](#meldungen) · [Werte auf der Uhr](#werte-auf-der-uhr) · [Icons](#icons) · [Gut zu wissen](#gut-zu-wissen) · [Einstellungen](#einstellungen) · [Sicherheit](#sicherheit) · [Hilfe](#hilfe-bei-problemen) · [Teststand](#teststand) · [Roadmap](de/Roadmap.md)
+
+## Wozu?
+
+Die Uhr hast du immer im Blick, dein Handy nicht. Dieses Plugin verbindet sie mit Apple Home: Geht die Haustür auf, steht es auf der Uhr. Ein Wert aus deinem Zuhause, zum Beispiel die Temperatur draußen, ist dort immer zu sehen. Und nachts schaltet die Home-App das Display zusammen mit allem anderen aus.
 
 ## Das kann das Plugin
 
@@ -148,6 +162,46 @@ Den Grenzwert (*Limit*) gibst du in der Einheit an, die die Uhr zeigt. Ist der W
 - **Neue IP-Adresse:** Räume und Automationen einer Uhr bleiben erhalten. Trage einfach die neue Adresse ein.
 - **Geräte, die direkt in Apple Home sind**, also nicht über Homebridge laufen, kann das Plugin nicht lesen. In Automationen, die eine Meldung auslösen, kannst du sie trotzdem benutzen.
 - **Eigene Werttypen:** Einzelne Plugins benutzen Werte, die nicht allgemein bekannt sind. Sie erscheinen nicht in der Liste.
+
+## Einstellungen
+
+Die Einstellungsseite schreibt das für dich. Beispiel für die `config.json`:
+
+```json
+{
+  "platform": "AwtrixNG",
+  "name": "AWTRIX NG",
+  "clocks": [
+    { "name": "Küchenuhr", "host": "192.168.1.20" },
+    { "name": "Schreibtischuhr", "host": "192.168.1.21", "brightness": false }
+  ],
+  "messages": [
+    { "name": "Haustür", "text": "Jemand ist an der Tür", "color": "#FF8800", "icon": "bell" },
+    { "name": "Wasser", "text": "Wasser!", "color": "#FF0000", "icon": "warning", "important": true, "clocks": "Schreibtischuhr" }
+  ],
+  "language": "de",
+  "quietHours": { "start": "22:00", "end": "07:00" }
+}
+```
+
+| Einstellung einer Uhr | Voreinstellung | Bedeutung |
+| --- | --- | --- |
+| `name` | | Name in der Home-App |
+| `host` | | IP-Adresse, mit Port, wenn er nicht 80 ist |
+| `brightness` | `true` | Helligkeitsregler in der Home-App |
+| `sensors` | `true` | Temperatur und Luftfeuchtigkeit |
+| `lightLevel` | `false` | Umgebungslicht |
+| `username`, `password` | | Nur wenn auf der Uhr ein Login eingestellt ist |
+
+| Allgemeine Einstellung | Voreinstellung | Bedeutung |
+| --- | --- | --- |
+| `language` | `en` | Wörter und Dezimalzeichen auf der Uhr: `en` oder `de` |
+| `temperatureUnit` | `celsius` | `celsius` oder `fahrenheit`, für Werte auf der Uhr |
+| `quietHours` | | In dieser Zeit erscheinen nur wichtige Meldungen |
+| `debug` | `false` | Mehr ins Log schreiben, zum Beispiel warum eine Seite nicht erscheint |
+| `homebridgeLogin` | | `username` und `password` eines Homebridge-Benutzers, nur für Werte von Matter-Geräten |
+
+Werte fügst du mit **Find devices** hinzu, weil jeder einen technischen Namen hat.
 
 ## Sicherheit
 

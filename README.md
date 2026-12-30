@@ -1,11 +1,11 @@
 # AWTRIX NG for Homebridge
 
-### 🇩🇪 [Deutsche Anleitung: hier klicken](docs/README.de.md)
+### 🇩🇪 [Deutsche Anleitung: hier klicken](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/blob/main/docs/README.de.md)
 
 <br>
 
 <p align="center">
-  <img src="logo.png" alt="Logo: a pixel clock with a speech bubble above it" width="160">
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-awtrix-ng/main/logo.png" alt="Logo: a pixel clock with a speech bubble above it" width="160">
 </p>
 
 <p align="center">
@@ -18,12 +18,13 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img alt="npm version" src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-awtrix-ng?label=npm"></a>
-  <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img alt="npm downloads" src="https://img.shields.io/npm/dm/@2qt2bestr8/homebridge-awtrix-ng"></a>
-  <a href="https://github.com/2Qt2beStr8/homebridge-awtrix-ng/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/2Qt2beStr8/homebridge-awtrix-ng/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Node.js 22, 24 and 26" src="https://img.shields.io/badge/Node.js-22%20%7C%2024%20%7C%2026-339933">
-  <img alt="Homebridge 1.8 and 2.x" src="https://img.shields.io/badge/Homebridge-1.8%20%7C%202.x-0E94D2">
-  <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-awtrix-ng.svg?style=flat-square" alt="npm"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img src="https://img.shields.io/npm/dt/@2qt2bestr8/homebridge-awtrix-ng.svg?style=flat-square" alt="npm downloads"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-awtrix-ng/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/2Qt2beStr8/homebridge-awtrix-ng/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-awtrix-ng"><img src="https://img.shields.io/github/last-commit/2Qt2beStr8/homebridge-awtrix-ng.svg?style=flat-square" alt="GitHub last commit"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-awtrix-ng"><img src="https://img.shields.io/node/v/@2qt2bestr8/homebridge-awtrix-ng.svg?style=flat-square" alt="node"></a>
+    <a href="https://github.com/homebridge/homebridge"><img src="https://img.shields.io/badge/homebridge-1.8%20%7C%202.x-0E94D2?style=flat-square" alt="Homebridge 1.8 and 2.x"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-awtrix-ng/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@2qt2bestr8/homebridge-awtrix-ng.svg?style=flat-square" alt="license"></a>
 </p>
 
 > [!IMPORTANT]
@@ -31,6 +32,10 @@
 
 > [!NOTE]
 > See [Testing status](#testing-status) for what has been tested on real clocks so far.
+
+## Why
+
+The clock is always in view, your phone is not. This plugin connects the clock with Apple Home: the front door opens and the clock says so. A value of your home, for example the temperature outside, stands there all the time. And at night, the Home app turns the display off, together with everything else.
 
 ## At a glance
 
@@ -71,19 +76,18 @@ These ideas are planned. There is no date, and plans can change.
 ## How it works
 
 <p align="center">
-  <img src="docs/how-it-works.svg" alt="The plugin runs in Homebridge, talks to the clock in your network and shows it in the Home app. Optionally it reads values of your other plugins." width="640">
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-awtrix-ng/main/docs/how-it-works.svg" alt="The plugin runs in Homebridge, talks to the clock in your network and shows it in the Home app. Optionally it reads values of your other plugins." width="640">
 </p>
 
 ## Contents
 
-- [Coming soon](#coming-soon)
 - [Requirements](#requirements)
 - [Setup](#setup)
 - [Messages](#messages)
 - [Values on the clock](#values-on-the-clock)
 - [Icons](#icons)
-- [Configuration](#configuration)
 - [Good to know](#good-to-know)
+- [Configuration](#configuration)
 - [Security](#security)
 - [Troubleshooting](#troubleshooting)
 - [Known limitations](#known-limitations)
@@ -169,13 +173,22 @@ The limit uses the unit that the clock shows. After the value is back, the page 
 ## Icons
 
 <p align="center">
-  <img src="docs/icons.png" alt="Overview of the icons that come with the plugin" width="640">
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-awtrix-ng/main/docs/icons.png" alt="Overview of the icons that come with the plugin" width="640">
 </p>
 
 - **Automatic:** for values, the plugin chooses the icon itself. It also changes with the value, for example when a door opens or a battery runs low.
 - **From the list:** choose one of the icons above for a message or a value. They are sent along with the text, so nothing has to be installed on the clock.
 - **Own icon:** enter the name or number of an icon that is [stored on the clock](https://github.com/Blueforcer/awtrix-ng/blob/main/docs/guides/icons.md).
 - **No icon:** more room for the text.
+
+## Good to know
+
+- **Auto-brightness of the TC001:** if you change the brightness in the Home app, the plugin has to turn auto-brightness off, because the clock would ignore the value. To keep auto-brightness, turn off **Brightness slider** in the plugin settings.
+- **"Turn off all lights"** also turns off the display, because it is a light in the Home app.
+- **Temperature:** the sensor sits next to the LEDs. If the value is wrong, set the temperature offset in the web interface of the clock (System > Brightness & sensors).
+- **Light level:** the clock measures percent, HomeKit only knows lux. 45 percent appear as 45 lux.
+- **Changes on the clock itself** can take 30 seconds to appear in the Home app.
+- **New IP address:** a clock keeps its rooms and automations. Just enter the new address.
 
 ## Configuration
 
@@ -216,15 +229,6 @@ The settings page writes this for you. Example for `config.json`:
 | `homebridgeLogin` | | `username` and `password` of a Homebridge user, only for values of Matter devices |
 
 Values are added with **Find devices**, because each one has a technical name.
-
-## Good to know
-
-- **Auto-brightness of the TC001:** if you change the brightness in the Home app, the plugin has to turn auto-brightness off, because the clock would ignore the value. To keep auto-brightness, turn off **Brightness slider** in the plugin settings.
-- **"Turn off all lights"** also turns off the display, because it is a light in the Home app.
-- **Temperature:** the sensor sits next to the LEDs. If the value is wrong, set the temperature offset in the web interface of the clock (System > Brightness & sensors).
-- **Light level:** the clock measures percent, HomeKit only knows lux. 45 percent appear as 45 lux.
-- **Changes on the clock itself** can take 30 seconds to appear in the Home app.
-- **New IP address:** a clock keeps its rooms and automations. Just enter the new address.
 
 ## Security
 
