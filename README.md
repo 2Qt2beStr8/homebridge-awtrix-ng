@@ -181,6 +181,8 @@ The limit uses the unit that the clock shows. After the value is back, the page 
 - **Own icon:** enter the name or number of an icon that is [stored on the clock](https://github.com/Blueforcer/awtrix-ng/blob/main/docs/guides/icons.md).
 - **No icon:** more room for the text.
 
+**Is an icon missing?** [Request an icon](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=icon-request.yml). Please no logos of brands.
+
 ## Good to know
 
 - **Auto-brightness of the TC001:** if you change the brightness in the Home app, the plugin has to turn auto-brightness off, because the clock would ignore the value. To keep auto-brightness, turn off **Brightness slider** in the plugin settings.

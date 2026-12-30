@@ -152,6 +152,8 @@ Den Grenzwert (*Limit*) gibst du in der Einheit an, die die Uhr zeigt. Ist der W
 - **Own icon:** Trage den Namen oder die Nummer eines Icons ein, das [auf der Uhr gespeichert](https://github.com/Blueforcer/awtrix-ng/blob/main/docs/guides/icons.md) ist.
 - **No icon:** Kein Icon, dafür mehr Platz für den Text.
 
+**Fehlt dir ein Icon?** [Wünsch dir eins](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues/new?template=icon-request.yml). Bitte keine Markenlogos.
+
 ## Gut zu wissen
 
 - **Automatische Helligkeit der TC001:** Änderst du die Helligkeit in der Home-App, muss das Plugin die automatische Helligkeit abschalten, sonst würde die Uhr den Wert ignorieren. Soll sie an bleiben, schalte in den Plugin-Einstellungen *Brightness slider* aus.

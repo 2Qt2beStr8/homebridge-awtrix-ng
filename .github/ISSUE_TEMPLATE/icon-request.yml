@@ -1,0 +1,31 @@
+name: Icon request
+description: An icon is missing in the list of the plugin
+labels: [icon-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your idea. All icons of the plugin are drawn for this project, so please do not ask for logos of brands. Please look first whether [your icon was already requested](https://github.com/2Qt2beStr8/homebridge-awtrix-ng/issues?q=is%3Aissue+label%3Aicon-request).
+
+        🇩🇪 Du darfst gerne auf Deutsch schreiben.
+  - type: input
+    id: icon
+    attributes:
+      label: Which icon do you miss?
+      placeholder: Washing machine
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What do you want to show with it?
+      description: For example the message or the value it belongs to.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Sketch or example
+      description: Optional. You can drag a picture into this field. Please only use pictures that you made yourself.
+    validations:
+      required: false
