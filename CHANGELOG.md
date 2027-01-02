@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.2.0-beta.1
+
+- The settings page is tidier: clocks, values, messages and the helpers above them are sections that you can open and close. The headings of the values and of the choice of clocks show how many there are.
+- Until a clock is set up, "Find your clocks" is open.
+
+Your settings are kept.
+
 ## 1.1.1
 
 - The complete settings page is now in German if Homebridge is shown in German, also if the language is "Auto" and the browser is German. All other languages get the English page.

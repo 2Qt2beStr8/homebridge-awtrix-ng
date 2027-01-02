@@ -919,123 +919,150 @@
   },
   "layout": [
     {
-      "key": "clocks",
-      "type": "array",
+      "type": "fieldset",
       "title": "Clocks",
-      "buttonText": "Add clock",
+      "expandable": true,
+      "expanded": false,
       "items": [
         {
-          "type": "div",
+          "key": "clocks",
+          "type": "array",
+          "title": "Clocks",
+          "buttonText": "Add clock",
           "items": [
-            "clocks[].name",
-            "clocks[].host",
-            "clocks[].brightness",
-            "clocks[].sensors",
-            "clocks[].lightLevel",
             {
-              "type": "fieldset",
-              "title": "Login (optional)",
-              "expandable": true,
-              "expanded": false,
+              "type": "div",
               "items": [
-                "clocks[].username",
+                "clocks[].name",
+                "clocks[].host",
+                "clocks[].brightness",
+                "clocks[].sensors",
+                "clocks[].lightLevel",
                 {
-                  "key": "clocks[].password",
-                  "type": "password"
+                  "type": "fieldset",
+                  "title": "Login (optional)",
+                  "expandable": true,
+                  "expanded": false,
+                  "items": [
+                    "clocks[].username",
+                    {
+                      "key": "clocks[].password",
+                      "type": "password"
+                    }
+                  ]
                 }
               ]
             }
-          ]
+          ],
+          "notitle": true
         }
       ]
     },
     {
-      "key": "values",
-      "type": "array",
+      "type": "fieldset",
       "title": "Values on the clock",
-      "buttonText": "Add empty row",
+      "expandable": true,
+      "expanded": false,
       "items": [
         {
-          "type": "div",
+          "key": "values",
+          "type": "array",
+          "title": "Values on the clock",
+          "buttonText": "Add empty row",
           "items": [
-            "values[].title",
-            "values[].showLabel",
             {
-              "key": "values[].label",
-              "condition": {
-                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].showLabel !== false;"
-              }
-            },
-            "values[].color",
-            {
-              "key": "values[].customColor",
-              "condition": {
-                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].color === 'custom';"
-              }
-            },
-            "values[].icon",
-            {
-              "key": "values[].customIcon",
-              "condition": {
-                "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
-              }
-            },
-            "values[].showWhen",
-            {
-              "key": "values[].limit",
-              "type": "number",
-              "condition": {
-                "functionBody": "return model.values && model.values[arrayIndices] && ['above', 'below'].includes(model.values[arrayIndices].showWhen);"
-              }
-            },
-            "values[].clocks",
-            {
-              "type": "fieldset",
-              "title": "Technical name",
-              "expandable": true,
-              "expanded": false,
+              "type": "div",
               "items": [
-                "values[].source"
+                "values[].title",
+                "values[].showLabel",
+                {
+                  "key": "values[].label",
+                  "condition": {
+                    "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].showLabel !== false;"
+                  }
+                },
+                "values[].color",
+                {
+                  "key": "values[].customColor",
+                  "condition": {
+                    "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].color === 'custom';"
+                  }
+                },
+                "values[].icon",
+                {
+                  "key": "values[].customIcon",
+                  "condition": {
+                    "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
+                  }
+                },
+                "values[].showWhen",
+                {
+                  "key": "values[].limit",
+                  "type": "number",
+                  "condition": {
+                    "functionBody": "return model.values && model.values[arrayIndices] && ['above', 'below'].includes(model.values[arrayIndices].showWhen);"
+                  }
+                },
+                "values[].clocks",
+                {
+                  "type": "fieldset",
+                  "title": "Technical name",
+                  "expandable": true,
+                  "expanded": false,
+                  "items": [
+                    "values[].source"
+                  ]
+                }
               ]
             }
-          ]
+          ],
+          "notitle": true
         }
       ]
     },
     {
-      "key": "messages",
-      "type": "array",
+      "type": "fieldset",
       "title": "Messages",
-      "buttonText": "Add message",
+      "expandable": true,
+      "expanded": false,
       "items": [
         {
-          "type": "div",
+          "key": "messages",
+          "type": "array",
+          "title": "Messages",
+          "buttonText": "Add message",
           "items": [
-            "messages[].name",
-            "messages[].text",
-            "messages[].color",
             {
-              "key": "messages[].customColor",
-              "condition": {
-                "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].color === 'custom';"
-              }
-            },
-            "messages[].icon",
-            {
-              "key": "messages[].customIcon",
-              "condition": {
-                "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].icon === 'custom';"
-              }
-            },
-            "messages[].sound",
-            {
-              "key": "messages[].duration",
-              "type": "number"
-            },
-            "messages[].important",
-            "messages[].stay",
-            "messages[].clocks"
-          ]
+              "type": "div",
+              "items": [
+                "messages[].name",
+                "messages[].text",
+                "messages[].color",
+                {
+                  "key": "messages[].customColor",
+                  "condition": {
+                    "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].color === 'custom';"
+                  }
+                },
+                "messages[].icon",
+                {
+                  "key": "messages[].customIcon",
+                  "condition": {
+                    "functionBody": "return model.messages && model.messages[arrayIndices] && model.messages[arrayIndices].icon === 'custom';"
+                  }
+                },
+                "messages[].sound",
+                {
+                  "key": "messages[].duration",
+                  "type": "number"
+                },
+                "messages[].important",
+                "messages[].stay",
+                "messages[].clocks"
+              ]
+            }
+          ],
+          "notitle": true
         }
       ]
     },

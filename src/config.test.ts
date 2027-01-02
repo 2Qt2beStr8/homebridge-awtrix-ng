@@ -164,13 +164,16 @@ test('shows the name in front of a value unless it is turned off', () => {
 });
 
 test('every list of the settings page has one wrapper, otherwise Homebridge spreads its fields over the entries', () => {
-  const { layout } = JSON.parse(readFileSync(new URL('../config.schema.json', import.meta.url), 'utf8')) as {
-    layout: (string | { type?: string; items?: { type?: string }[] })[];
-  };
-  const lists = layout.filter(item => typeof item !== 'string').filter(item => item.type === 'array');
+  type Item = string | { type?: string; expandable?: boolean; expanded?: boolean; items?: Item[] };
+  const { layout } = JSON.parse(readFileSync(new URL('../config.schema.json', import.meta.url), 'utf8')) as { layout: Item[] };
+  const sections = layout.filter(item => typeof item !== 'string').filter(item => item.type === 'fieldset');
+  const lists = sections.flatMap(section => (section.items ?? []).filter(item => typeof item !== 'string' && item.type === 'array').map(list => ({ section, list })));
   assert.equal(lists.length, 3);
-  for (const list of lists) {
-    assert.deepEqual(list.items?.map(item => item.type), ['div']);
+  for (const { section, list } of lists) {
+    // Each list sits in a section that is closed at first.
+    assert.deepEqual([section.expandable, section.expanded], [true, false]);
+    assert.ok(typeof list !== 'string');
+    assert.deepEqual(list.items?.map(item => typeof item === 'string' ? item : item.type), ['div']);
   }
 });
 
