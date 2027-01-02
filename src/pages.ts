@@ -33,7 +33,7 @@ export function toPage(value: ValueSettings, reading: Reading | undefined, forma
   }
   const icon = pageIcon(value, reading);
   return {
-    text: value.label ? `${value.label} ${text}` : text,
+    text: value.ownText ?? (value.label ? `${value.label} ${text}` : text),
     // A long text runs through once before the next page comes.
     repeat: 1,
     lifetimeMs: LIFETIME_MS,

@@ -5,11 +5,11 @@ import type { Page } from './client.js';
 import type { MessageSettings, ValueSettings } from './config.js';
 import type { Reading } from './format.js';
 import { iconImage } from './icons.js';
-import { ClockPages, HOLD_MS, LIFETIME_MS, REPEAT_MS } from './pages.js';
+import { ClockPages, HOLD_MS, LIFETIME_MS, REPEAT_MS, toPage } from './pages.js';
 
 const format = { language: 'en', fahrenheit: false } as const;
 const value = (page: string, extra: Partial<ValueSettings> = {}): ValueSettings => ({
-  page, title: page, source: page, label: undefined, color: undefined, icon: undefined, clocks: undefined, condition: undefined, ...extra,
+  page, title: page, source: page, label: undefined, ownText: undefined, color: undefined, icon: undefined, clocks: undefined, condition: undefined, ...extra,
 });
 const temperature = (number: number): Reading => ({ type: 'CurrentTemperature', service: 'TemperatureSensor', value: number, unit: 'celsius' });
 
@@ -49,6 +49,11 @@ test('sends a page when the value changes, and again before the clock removes it
   await pages.update(() => temperature(22), never, 15_000 + REPEAT_MS);
   assert.equal(shown.length, 3);
   assert.ok(REPEAT_MS * 2 < LIFETIME_MS, 'one lost request must not remove the page');
+});
+
+test('an own text is shown instead of the name and the value', () => {
+  const page = toPage(value('fridge', { label: 'Fridge', ownText: 'Fridge too warm!' }), { type: 'LeakDetected', service: 'LeakSensor', value: 1 }, format);
+  assert.equal(page?.text, 'Fridge too warm!');
 });
 
 test('does not send a value that is not known', async () => {

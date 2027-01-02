@@ -75,6 +75,12 @@
               "readonly": true,
               "description": "Wird über die Liste oben auf dieser Seite hinzugefügt."
             },
+            "ownText": {
+              "title": "Eigener Text (optional)",
+              "type": "string",
+              "placeholder": "Kühlschrank zu warm!",
+              "description": "Erscheint auf der Uhr statt Name und Wert. Leer lassen, um den Wert anzuzeigen."
+            },
             "showLabel": {
               "title": "Name vor dem Wert anzeigen",
               "type": "boolean",
@@ -974,6 +980,7 @@
               "type": "div",
               "items": [
                 "values[].title",
+                "values[].ownText",
                 "values[].showLabel",
                 {
                   "key": "values[].label",

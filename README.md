@@ -141,7 +141,7 @@ The clock can show values of **all** your Homebridge plugins as pages between it
 
 1. This feature reads the values the same way as the **Accessories** page of the Homebridge UI. If that page shows your devices, you are ready. If not, turn on **Enable UI Accessory Control** under **Settings > Startup & Environment** and restart Homebridge. Please read [Security](#security) first. Everything else in this plugin works without it.
 2. Open the plugin settings and tap **Find devices** at the top.
-3. Tap **Add** next to the value. Below, under **Values on the clock**, you can change the name in front of it, the color and the icon. Turn off **Show the name in front of the value** to show only the icon and the value. With several clocks, tap the ones you want under **Choose the clocks**. You can also delete a value there.
+3. Tap **Add** next to the value. Below, under **Values on the clock**, you can change the name in front of it, the color and the icon. Turn off **Show the name in front of the value** to show only the icon and the value. With **Own text (optional)**, the clock shows your words instead of the name and the value, for example for a sensor that tells you the fridge is too warm. With several clocks, tap the ones you want under **Choose the clocks**. You can also delete a value there.
 4. Save and restart Homebridge. The page usually appears within a minute.
 
 A changed value arrives within about five seconds. If a value is no longer known, for example because its bridge has stopped, the page disappears after five minutes instead of showing an old value. If you remove a value from the settings, its page disappears within seconds after the restart.

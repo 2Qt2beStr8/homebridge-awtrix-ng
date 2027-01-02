@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.2.0-beta.2
+
+- New for values: **Own text**. The clock shows it instead of the name and the value, for example "Fridge too warm!" instead of "Water!".
+
+Your settings are kept.
+
 ## 1.2.0-beta.1
 
 - The settings page is tidier: clocks, values, messages and the helpers above them are sections that you can open and close. The headings of the values and of the choice of clocks show how many there are.
