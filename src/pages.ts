@@ -37,6 +37,7 @@ export function toPage(value: ValueSettings, reading: Reading | undefined, forma
     // A long text runs through once before the next page comes.
     repeat: 1,
     lifetimeMs: LIFETIME_MS,
+    ...(value.durationMs && { durationMs: value.durationMs }),
     ...(value.color && { textColor: value.color }),
     ...(icon && { icon }),
   };

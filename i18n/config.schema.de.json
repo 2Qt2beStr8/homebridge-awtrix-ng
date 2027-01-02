@@ -415,6 +415,13 @@
                 "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
               }
             },
+            "duration": {
+              "title": "Anzeigedauer in Sekunden (optional)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600,
+              "description": "So lange bleibt die Seite jedes Mal auf der Uhr. Leer lassen, dann gilt die Zeit, die auf der Uhr eingestellt ist."
+            },
             "showWhen": {
               "title": "Wann anzeigen",
               "type": "string",
@@ -1001,6 +1008,10 @@
                   "condition": {
                     "functionBody": "return model.values && model.values[arrayIndices] && model.values[arrayIndices].icon === 'custom';"
                   }
+                },
+                {
+                  "key": "values[].duration",
+                  "type": "number"
                 },
                 "values[].showWhen",
                 {

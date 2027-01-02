@@ -114,7 +114,7 @@ test('reads values and gives every page a valid name', () => {
     'Value "By hand": choose it from the list at the top of the plugin settings.',
   ]);
   assert.deepEqual(values[0], {
-    page: values[0]?.page, title: 'Küche: Current Temperature', source: 'A/1/8/CurrentTemperature', label: 'Küche', ownText: undefined, color: '#00CCFF', icon: { kind: 'stored', name: 'thermo' }, clocks: ['Kitchen'], condition: undefined,
+    page: values[0]?.page, title: 'Küche: Current Temperature', source: 'A/1/8/CurrentTemperature', label: 'Küche', ownText: undefined, durationMs: undefined, color: '#00CCFF', icon: { kind: 'stored', name: 'thermo' }, clocks: ['Kitchen'], condition: undefined,
   });
   assert.match(values[0]?.page ?? '', /^hb-kueche-current-tempe-[0-9a-f]{6}$/);
   assert.match(values[1]?.page ?? '', /^hb-[0-9a-f]{6}$/);

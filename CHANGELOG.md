@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.2.0-beta.3
+
+- New for values: **Display time in seconds**. It keeps an important page on the clock for longer than the other apps.
+
+Your settings are kept.
+
 ## 1.2.0-beta.2
 
 - New for values: **Own text**. The clock shows it instead of the name and the value, for example "Fridge too warm!" instead of "Water!".

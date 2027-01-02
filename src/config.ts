@@ -57,6 +57,8 @@ export interface ValueSettings {
   label: string | undefined;
   /** Shown instead of the name and the value. */
   ownText: string | undefined;
+  /** How long the page stays on the display. Undefined uses the time of the clock. */
+  durationMs: number | undefined;
   color: string | undefined;
   icon: IconChoice;
   clocks: string[] | undefined;
@@ -181,6 +183,14 @@ export function readSettings(config: PlatformConfig): Settings {
     }
     return color;
   };
+  const readDuration = (entry: Record<string, unknown>, label: string): number | undefined => {
+    const seconds = entry['duration'];
+    const valid = typeof seconds === 'number' && seconds >= 1 && seconds <= MAX_DURATION_SECONDS;
+    if (seconds !== undefined && seconds !== null && seconds !== 0 && !valid) {
+      problems.push(`${label}: the duration must be between 1 and ${MAX_DURATION_SECONDS} seconds. It is ignored.`);
+    }
+    return valid ? Math.round(seconds * 1000) : undefined;
+  };
   const readClocks = (entry: Record<string, unknown>, label: string): string[] | undefined => {
     const chosen = Array.isArray(entry['clocks']) ? entry['clocks'] : (text(entry['clocks']) ?? '').split(',');
     const names = chosen.map(item => homeName(text(item) ?? '')).filter(item => item.length > 0);
@@ -251,19 +261,13 @@ export function readSettings(config: PlatformConfig): Settings {
     }
 
     const color = readColor(entry, label);
-    const seconds = entry['duration'];
-    const validDuration = typeof seconds === 'number' && seconds >= 1 && seconds <= MAX_DURATION_SECONDS;
-    if (seconds !== undefined && seconds !== null && seconds !== 0 && !validDuration) {
-      problems.push(`${label}: the duration must be between 1 and ${MAX_DURATION_SECONDS} seconds. It is ignored.`);
-    }
-
     messages.push({
       name,
       text: content,
       color,
       icon: readIcon(entry),
       sound: text(entry['sound']),
-      durationMs: validDuration ? Math.round(seconds * 1000) : undefined,
+      durationMs: readDuration(entry, label),
       important: entry['important'] === true,
       stay: entry['stay'] === true,
       page: pageName(name, `message:${name}`),
@@ -291,6 +295,7 @@ export function readSettings(config: PlatformConfig): Settings {
       source,
       label: entry['showLabel'] === false ? undefined : text(entry['label']),
       ownText: text(entry['ownText']),
+      durationMs: readDuration(entry, label),
       color: readColor(entry, label),
       icon: entry['icon'] === undefined ? { kind: 'auto' } : readIcon(entry),
       clocks: readClocks(entry, label),

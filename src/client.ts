@@ -47,6 +47,8 @@ export interface Page {
   repeat: number;
   /** The clock removes the page by itself after this time, unless it is sent again. */
   lifetimeMs: number;
+  /** How long the page stays on the display. Without it, the time of the clock for an app counts. */
+  durationMs?: number;
   textColor?: string;
   icon?: string;
 }
